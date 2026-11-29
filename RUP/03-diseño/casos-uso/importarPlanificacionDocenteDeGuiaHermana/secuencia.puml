@@ -36,6 +36,8 @@ Profesor -> Vista: selecciona guía origen, confirma
 Vista -> API: POST /api/v1/guias/{guia_id}/importar-planificacion-docente {origen_guia_id}
 activate API
 API -> API: _guia_destino_o_404 + _origen_o_404 (revalidación server-side contra\nlas guías importables de hermanas)
+API -> Guia: motivo_solo_lectura(como_director=False)
+note right of Guia: 409 si el destino está EnRevision o Aprobada\n(congelada para el Profesor) o su curso está cerrado
 API -> SesionRepo: reemplazar_desde(destino, origen.sesiones)
 activate SesionRepo
 SesionRepo -> DB: DELETE (vía ORM) todas las sesiones del destino
@@ -47,8 +49,8 @@ SesionRepo --> API: [Sesion copiadas]
 deactivate SesionRepo
 API -> DB: INSERT historial_cambios (campo="planificacion_docente", ...)
 API -> Guia: confirmar_guardado()
-note right of Guia: fecha_ultima_modificacion; si Aprobada -> Borrador
-API -> DB: COMMIT (borrado + copias + historial + estado en un commit)
+note right of Guia: fecha_ultima_modificacion; sin cambio de estado
+API -> DB: COMMIT (borrado + copias + historial + fecha en un commit)
 API --> Vista: 200 GuiaResponse
 deactivate API
 Vista -> Vista: limpiarExcluidos(claveSesionesExcluidas)

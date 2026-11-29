@@ -48,6 +48,10 @@
 
 **Tope de longitud de la `referencia`** (issue [#669](https://github.com/mmasias/pyCelda/issues/669)): el texto de la `ReferenciaBibliografica` admite como máximo 500 caracteres (`LIMITE_REFERENCIA_BIBLIOGRAFICA`). Si se supera, el backend responde `422` con `La referencia bibliográfica supera el límite de 500 caracteres`. Barrera de entrada, no precondición del dominio: sin `<<choice>>` en la especificación. El campo del cliente lleva `maxlength` 500, sin contador visible.
 
+**Precondiciones de estado y curso activo** (issue [#892](https://github.com/mmasias/pyCelda/issues/892)): el `Profesor` solo puede hacerlo con la guía en `Borrador` o `Rechazada`; en `EnRevision` y `Aprobada` la guía está congelada para él y el sistema lo rechaza (`409`, con el motivo: "retírala de revisión para volver a editarla" o "pide al director del programa que revoque la aprobación"). En una guía de un curso académico cerrado nadie puede hacerlo (`409`), tampoco el `DirectorPrograma` como corrección excepcional; en un curso activo, su corrección no cambia. La pantalla no ofrece el control en esos casos (solo lectura, ver [`abrirGuia()`](../abrirGuia/README.md)).
+
+**Rastro del alta** (issue #892, punto 7): crear una referencia deja una fila en el historial de la guía ("referencia añadida: <referencia>", de N a N+1 referencias), como ya hacía el alta de sesiones.
+
 ## Notas de diseño y trazabilidad
 
 - Wireframe alineado con la pantalla construida (#857): etiqueta `Vista de Docente`; título "Crear referencia bibliográfica" sin botones de cabecera; debajo, "Asignatura: Programación I" y "Programa: GII -- Grado en Ingeniería Informática"; `Tipo:` con el desplegable en la misma línea y `Referencia:` con un cuadro de texto de cuatro líneas; botones `[Guardar]` y `[Cancelar]`. Se retiran el rótulo "(*) Campo obligatorio" y los asteriscos, que la pantalla no muestra (los dos campos son obligatorios en el formulario), y el botón `[Crear]`, que en la pantalla es **Guardar**.

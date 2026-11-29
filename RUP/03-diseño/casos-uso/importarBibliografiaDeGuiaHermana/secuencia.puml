@@ -44,6 +44,8 @@ Profesor -> Vista: selecciona guía origen, confirma
 Vista -> API: POST /api/v1/guias/{guia_id}/importar-bibliografia {origen_guia_id}
 activate API
 API -> GuiaRepo: obtener(guia_id)  + AGRepo.esta_asignado(...)  -> destino (o 404)
+API -> Guia: motivo_solo_lectura(como_director=False)
+note right of Guia: 409 si el destino está EnRevision o Aprobada\n(congelada para el Profesor) o su curso está cerrado
 API -> API: _origen_o_404: origen_guia_id in {guías importables de hermanas}?
 note right of API: revalidación server-side;\n404 uniforme si el id no pertenece al conjunto
 API -> RefRepo: reemplazar_desde(destino, origen.referencias)
@@ -56,9 +58,9 @@ deactivate RefRepo
 API -> DB: INSERT historial_cambios (campo="bibliografia", autor=profesor_id,\nvalor_anterior="N referencias", valor_nuevo="PROGRAMA / CODIGO",\ncomentario="bibliografía importada desde PROGRAMA / CODIGO")
 API -> Guia: confirmar_guardado()
 activate Guia
-note right of Guia: actualiza fecha_ultima_modificacion;\nsi estado era Aprobada -> Borrador
+note right of Guia: actualiza fecha_ultima_modificacion;\nsin cambio de estado (destino en Borrador o Rechazada)
 deactivate Guia
-API -> DB: COMMIT  (un único commit: borrado + copias + historial + estado)
+API -> DB: COMMIT  (un único commit: borrado + copias + historial + fecha)
 API --> Vista: 200 GuiaResponse
 deactivate API
 Vista -> Vista: limpiarExcluidos(claveReferenciasExcluidas) -- ids viejos ya no existen

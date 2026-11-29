@@ -1,0 +1,20 @@
+@startsalt retirarGuiaDeRevision-wireframe
+{
+    {+ Vista de Docente }
+    ====
+    {<b>Guía docente</b> | [Inicio] | [Mis programas] | [Mi perfil] | [Cerrar sesión]}
+    <b>GII · Programación I</b>
+    {
+        <b>Programa:</b> Grado en Ingeniería Informática | <b>Estado:</b> [ Borrador ]
+        <b>Semestre:</b> 1 | <b>Creación:</b> 1/9/2026, 10:30:00
+        <b>Profesores:</b> | <b>Última modificación:</b> 12/9/2026, 9:05:00
+        · Ana Pérez (Responsable · Imparte) | <b>Generación del PDF:</b> --
+    }
+    ====
+    <color:green>Guía retirada de revisión: vuelve a estar en borrador y puedes editarla</color>
+    {[Guardar borrador] | [Enviar a revisión] | [Previsualizar]}
+    ====
+    <b>Contenido</b>
+    ...
+}
+@endsalt

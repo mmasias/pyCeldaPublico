@@ -44,6 +44,8 @@ Cuarta decisión de la familia, una de las tres transiciones de reapertura desde
 
 Wireframe con `GII__IYA003` mostrada hipotéticamente `Aprobada` -- estado real necesario como precondición de esta decisión, que el catálogo todavía no tiene documentado en ninguna `Guia` real; mismo criterio ilustrativo que el resto del lote.
 
+**Precondiciones** (issue [#892](https://github.com/mmasias/pyCelda/issues/892)): solo desde `Aprobada` y en una guía del curso académico activo; desde cualquier otro estado, o en un curso cerrado, el sistema rechaza la decisión (`409`) y la ficha no ofrece el botón. Desde #892 es además el camino para corregir una guía aprobada: el `Profesor` ya no puede editarla y, si detecta un error, se lo pide al director, que revoca. Tras revocar, la guía deja de tener PDF oficial (ver [`descargarGuiaPDF()`](../descargarGuiaPDF/README.md)).
+
 ## Notas de diseño y trazabilidad
 
 - Wireframe alineado con la pantalla construida (#857): título "Revocar aprobación -- Programación I" con "Cancelar" a la derecha, línea "Programa: GII -- Grado en Ingeniería Informática", estado actual como badge sin texto de color, comentario en un cuadro de texto (el ejemplo es el texto de ayuda que muestra vacío) y botones "Revocar aprobación" y "Cancelar". La etiqueta de vista dice solo "Vista de Dirección": esta pantalla no le pasa la sigla del programa. "Cancelar" vuelve a la ficha de la guía sin cambios (pregunta antes si hay un comentario escrito); la especificación añade esa salida. Tras revocar, la aplicación vuelve a la lista de guías del programa sin mensaje de confirmación. Colores de los badges: los de [`abrirGuia()`](../abrirGuia/README.md).

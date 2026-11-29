@@ -1,0 +1,42 @@
+@startuml retirarGuiaDeRevision
+
+skinparam linetype polyline
+
+state GUIA_ABIERTO
+state GUIA_ABIERTO_SALIDA as "GUIA_ABIERTO"
+
+GUIA_ABIERTO -[#green]-> retirarGuiaDeRevision
+note on link
+<b>Profesor</b> solicita retirar la guía de revisión
+end note
+
+state retirarGuiaDeRevision as "retirarGuiaDeRevision()" {
+
+    state c <<choice>>
+
+    [*] -[#green]-> c
+
+    c -[#green]-> [*]
+    note on link
+    [Guia en revisión, de un curso académico activo]
+    <b>Sistema</b> presenta la Guia en borrador, editable, con mensaje de guía retirada de revisión
+    end note
+
+    c -[#red]-> [*]
+    note on link
+    [Guia en otro estado, o de un curso académico cerrado]
+    <b>Sistema</b> presenta error de transición no permitida
+    end note
+}
+
+retirarGuiaDeRevision -[#green]-> GUIA_ABIERTO_SALIDA
+note on link
+EnRevision -> Borrador; registra el cambio de estado en HistorialCambio
+end note
+
+retirarGuiaDeRevision -[#red]-> GUIA_ABIERTO_SALIDA
+note on link
+sin cambios
+end note
+
+@enduml

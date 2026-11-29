@@ -61,13 +61,15 @@ Reutilizado por `DirectorPrograma`, misma ficha (`DirectorPrograma --|> Profesor
 
 **Copia con reemplazo total, real e inmediata**: borra **todas** las `Sesion` de la `Guia` destino -- vinculadas y tecleadas a mano -- y crea filas nuevas `1..N` en el orden de las líneas, con `vinculada=False` (a diferencia de [`importarPlanificacionDocenteDeGuiaHermana()`](../importarPlanificacionDocenteDeGuiaHermana/README.md), no hay fila origen de la que replicar el flag). La numeración `1..N` queda persistida en `Sesion.numero`. Operación atómica, un solo commit. **`Guia.sesiones_minimas` NO se toca.**
 
-**Texto vacío**: permitido; deja la planificación docente vacía (la vista lo avisa). **Guía destino `Aprobada`**: se permite y se degrada a `Borrador` (`Guia.confirmar_guardado()`, mismo mecanismo que `guardarBorradorGuia()`).
+**Texto vacío**: permitido; deja la planificación docente vacía (la vista lo avisa). **Estado de la guía destino**: solo `Borrador` o `Rechazada` de un curso académico activo, sin cambio de estado; en `EnRevision` o `Aprobada` se rechaza (`409`) sin tocar nada (ver las precondiciones de estado más abajo). Hasta el 2026-11-29 (issue [#892](https://github.com/mmasias/pyCelda/issues/892)) se permitía importar sobre una destino `Aprobada`, que se degradaba a `Borrador`.
 
 **Rastro**: una sola fila de `HistorialCambio` (`campo="planificacion_docente"`, `valor_nuevo="N sesiones (texto pegado)"`, `comentario="planificación docente importada desde texto pegado"`).
 
 **Divergencia lateral registrada** (no la resuelve este caso de uso): el [modelo del dominio](/RUP/00-modelo-del-dominio/modeloDominio.puml) declara `Guia *-- PlanificacionDocente *-- Sesion`, pero el código aplana `Sesion.guia_id`; este caso de uso opera sobre `Sesion.guia_id` como el resto del código.
 
 **Tope de longitud de la descripción** (issue [#669](https://github.com/mmasias/pyCelda/issues/669)): cada `Sesion` creada respeta el tope de 500 caracteres de [`crearSesion()`](../crearSesion/README.md). Si la descripción de alguna línea lo supera, la importación entera se rechaza con `422` (`Línea N: la descripción supera el límite de 500 caracteres`, siendo `N` el número de línea del texto pegado, contando las vacías) y no se borra nada: no se recorta en silencio. Es una barrera de entrada, no abre rama en la especificación ni cambia la regla de que ninguna línea del parseo se descarta.
+
+**Precondiciones de estado y curso activo** (issue [#892](https://github.com/mmasias/pyCelda/issues/892)): el `Profesor` solo puede hacerlo con la guía en `Borrador` o `Rechazada`; en `EnRevision` y `Aprobada` la guía está congelada para él y el sistema lo rechaza (`409`, con el motivo: "retírala de revisión para volver a editarla" o "pide al director del programa que revoque la aprobación"). En una guía de un curso académico cerrado nadie puede hacerlo (`409`). La pantalla no ofrece el control en esos casos (solo lectura, ver [`abrirGuia()`](../abrirGuia/README.md)). Antes de #892 se podía importar sobre una guía `EnRevision` y dejarla en revisión con 0 sesiones guardadas.
 
 ## Notas de diseño y trazabilidad
 

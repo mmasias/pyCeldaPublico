@@ -11,7 +11,7 @@
 
 ## Propósito
 
-Traducción a clases de análisis del caso de uso [`guardarBorradorGuia()`](/RUP/01-requisitos/03-detalle-casos-uso/guardarBorradorGuia/README.md): un solo paso, sin `<<choice>>` (siempre tiene éxito, nunca rechaza). Recibe, para `PonderacionEvaluacion`, `ReferenciaBibliografica` y `Sesion`, la lista completa de identificadores tal como debe quedar la `Guia` -- no eventos de alta/baja por ítem -- y **sincroniza por diff** contra lo que la `Guia` ya tiene vinculado: lo nuevo en la lista se vincula, lo que ya no aparece se desvincula (y desvincular **borra la fila** -- issue [#93](https://github.com/mmasias/pyCelda/issues/93): la ausencia de la lista significa "el profesor la eliminó"). La sincronización de `Sesion` se añadió en el Bloque 2 de la discussion [#206](https://github.com/mmasias/pyCelda/discussions/206), con el mismo patrón que las otras dos. Recibe además el `contenido` (temario) redactado por el `Profesor` y lo aplica sobre la `Guia` (discussion [#191](https://github.com/mmasias/pyCelda/discussions/191)); si el texto cambió respecto al anterior, genera una fila de `HistorialCambio` (`campo="contenido"`). Si la `Guia` estaba `Aprobada`, dispara `Aprobada -> Borrador`.
+Traducción a clases de análisis del caso de uso [`guardarBorradorGuia()`](/RUP/01-requisitos/03-detalle-casos-uso/guardarBorradorGuia/README.md): un solo paso, sin `<<choice>>` (no valida el contenido; solo lo rechaza el estado: guía congelada para el `Profesor` en `EnRevision`/`Aprobada` o curso cerrado, issue [#892](https://github.com/mmasias/pyCelda/issues/892)). Recibe, para `PonderacionEvaluacion`, `ReferenciaBibliografica` y `Sesion`, la lista completa de identificadores tal como debe quedar la `Guia` -- no eventos de alta/baja por ítem -- y **sincroniza por diff** contra lo que la `Guia` ya tiene vinculado: lo nuevo en la lista se vincula, lo que ya no aparece se desvincula (y desvincular **borra la fila** -- issue [#93](https://github.com/mmasias/pyCelda/issues/93): la ausencia de la lista significa "el profesor la eliminó"). La sincronización de `Sesion` se añadió en el Bloque 2 de la discussion [#206](https://github.com/mmasias/pyCelda/discussions/206), con el mismo patrón que las otras dos. Recibe además el `contenido` (temario) redactado por el `Profesor` y lo aplica sobre la `Guia` (discussion [#191](https://github.com/mmasias/pyCelda/discussions/191)); si el texto cambió respecto al anterior, genera una fila de `HistorialCambio` (`campo="contenido"`). Guardado por el `Profesor` (siempre sobre `Borrador` o `Rechazada`), no cambia el estado; guardado por el `DirectorPrograma` como corrección excepcional, `Aprobada -> Borrador` y `EnRevision -> Rechazada` (ver [Requisitos](/RUP/01-requisitos/03-detalle-casos-uso/guardarBorradorGuia/README.md)). Hasta el 2026-11-29 (#892), guardar del `Profesor` sobre una `Aprobada` la devolvía a `Borrador`.
 
 <div align=center>
 
@@ -31,7 +31,7 @@ Traducción a clases de análisis del caso de uso [`guardarBorradorGuia()`](/RUP
 
 **Responsabilidades:**
 - recoge la solicitud de guardar borrador, con la lista completa de ids de `PonderacionEvaluacion`/`ReferenciaBibliografica`/`Sesion` que la sub-vista de cada colección ha ido curando, y el texto del `contenido` (temario) tal como está en el `textarea`.
-- no presenta pantalla de confirmación propia: vuelve a presentar la ficha de la `Guia` (`GUIA_ABIERTO`) con sus datos recargados (estado actual, fecha de última modificación) y el aviso "Borrador guardado" en la propia ficha. Si la `Guia` estaba `Aprobada` vuelve a `Borrador`; antes de guardar, la ficha ya avisa de ello.
+- no presenta pantalla de confirmación propia: vuelve a presentar la ficha de la `Guia` (`GUIA_ABIERTO`) con sus datos recargados (estado actual, fecha de última modificación) y el aviso "Borrador guardado" en la propia ficha. Si guarda el `DirectorPrograma` como corrección excepcional, una `Guia` `Aprobada` vuelve a `Borrador` y una `EnRevision` pasa a `Rechazada`; antes de guardar, la ficha ya avisa de ello.
 - el `Profesor` (o el `DirectorPrograma`) sigue editando en la misma ficha, sin salir de la sesión.
 
 **Colaboraciones:**
@@ -44,11 +44,12 @@ Traducción a clases de análisis del caso de uso [`guardarBorradorGuia()`](/RUP
 ### `GuiaController`
 
 **Responsabilidades:**
-- recupera la `Guia` de `GuiaRepository`.
+- recupera la `Guia` de `GuiaRepository` y le pregunta si admite la escritura de quien guarda (`motivoSoloLectura(comoDirector)`): si no (curso cerrado; `EnRevision`/`Aprobada` para el `Profesor`), rechaza sin tocar nada.
+- si guarda el `DirectorPrograma`, aplica la transición de la corrección excepcional (`Aprobada -> Borrador`, `EnRevision -> Rechazada`).
 - pide a `Guia` que calcule el diff de sincronización para cada colección (`sincronizarPonderaciones(...)`, `sincronizarReferencias(...)`, `sincronizarSesiones(...)`).
 - ejecuta el diff: vincula (`Repository.vincular(id, guia)`) o desvincula (`Repository.desvincular(id)`, que **borra** la fila) cada ítem, en su repositorio real -- ningún `crear()` ni `actualizar()` de contenido de las filas aquí.
 - pide a `Guia` que aplique el `contenido` recibido (`actualizarContenido(texto)`): si cambió, la propia `Guia` devuelve el valor anterior y el `GuiaController` registra la fila de `HistorialCambio` (`campo="contenido"`, autor el profesor); si no cambió, no hay fila.
-- pide a `Guia` que confirme el guardado (`confirmarGuardado()`): actualiza `fechaUltimaModificacion` y, si el estado era `Aprobada`, aplica `Aprobada -> Borrador` -- la propia `Guia` decide esta transición según su máquina de estados.
+- pide a `Guia` que confirme el guardado (`confirmarGuardado()`): actualiza `fechaUltimaModificacion`, sin cambiar el estado.
 - persiste la `Guia` resultante (`GuiaRepository.actualizar(guia)`).
 
 **Colaboraciones:**
@@ -62,7 +63,8 @@ Traducción a clases de análisis del caso de uso [`guardarBorradorGuia()`](/RUP
 **Responsabilidades:**
 - calcula el diff de sincronización de cada colección (`sincronizarPonderaciones()`/`sincronizarReferencias()`/`sincronizarSesiones()`): compara la lista deseada contra lo que ya tiene vinculado, devuelve a-vincular/a-desvincular.
 - aplica su `contenido` (temario) sobre sí misma (`actualizarContenido(texto)`) y devuelve el valor anterior si el texto cambió, para que el `GuiaController` decida si registra `HistorialCambio` -- "el historial arranca con la primera acción humana real", un guardado que no toca el texto no genera fila.
-- aplica `Aprobada -> Borrador` sobre sí misma cuando corresponde (`confirmarGuardado()`), según su propia máquina de estados.
+- decide si admite la escritura (`motivoSoloLectura(comoDirector)`): curso cerrado, nadie; `EnRevision`/`Aprobada`, solo el `DirectorPrograma`.
+- actualiza su fecha de última modificación (`confirmarGuardado()`), sin cambiar de estado.
 
 **Colaboraciones:**
 - **Entrada:** `GuiaController`.
@@ -107,9 +109,9 @@ Traducción a clases de análisis del caso de uso [`guardarBorradorGuia()`](/RUP
 
 ## Referencias
 
-- [Especificación de Requisitos](/RUP/01-requisitos/03-detalle-casos-uso/guardarBorradorGuia/especificacion.puml) y [wireframes](/RUP/01-requisitos/03-detalle-casos-uso/guardarBorradorGuia/wireframes.puml) -- fuente de verdad del paso único y de la nota `Aprobada -> Borrador`.
+- [Especificación de Requisitos](/RUP/01-requisitos/03-detalle-casos-uso/guardarBorradorGuia/especificacion.puml) y [wireframes](/RUP/01-requisitos/03-detalle-casos-uso/guardarBorradorGuia/wireframes.puml) -- fuente de verdad del paso único y de la precondición de estado.
 - [Diagrama de contexto de Profesor](/RUP/01-requisitos/01-actores-casos-uso/diagramaContextoProfesor.puml) -- `GUIA_ABIERTO --> GUIA_ABIERTO : guardarBorradorGuia()`.
-- [Diagrama de estados de Guia](/RUP/00-modelo-del-dominio/estados-entidades/guia.puml) -- `Aprobada -> Borrador`, disparada por este caso de uso.
+- [Diagrama de estados de Guia](/RUP/00-modelo-del-dominio/estados-entidades/guia.puml) -- `Aprobada -> Borrador` y `EnRevision -> Rechazada` por corrección excepcional del `DirectorPrograma`, disparadas por este caso de uso.
 - [`crearPonderacionEvaluacion()`](../crearPonderacionEvaluacion/README.md) / [`editarPonderacionEvaluacion()`](../editarPonderacionEvaluacion/README.md) / [`crearReferenciaBibliografica()`](../crearReferenciaBibliografica/README.md) / [`crearSesion()`](../crearSesion/README.md) -- quiénes crean las filas que aquí se vinculan o desvinculan (borran).
 - [`enviarGuiaARevision()`](../enviarGuiaARevision/README.md) -- exige que no queden pendientes sin guardar antes de validar y transicionar a `EnRevision`.
 - [`abrirGuia()`](../abrirGuia/README.md) -- pantalla compartida donde vive el botón que dispara este caso de uso.

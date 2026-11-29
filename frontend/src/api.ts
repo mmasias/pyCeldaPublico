@@ -94,6 +94,9 @@ export interface ResumenCompletitudResponse {
   // c4 (#791): convocatoria extraordinaria concretada.
   convocatoria_ok: boolean;
   motivo_convocatoria: string | null;
+  // issue #892: motivos de c2-c4 sin cumplir, para la confirmación de
+  // aprobar o escalar. Vacía si se cumplen todas.
+  incumplimientos: string[];
 }
 
 export interface AbrirGuiaResponse extends GuiaResponse {
@@ -113,6 +116,8 @@ export interface AbrirGuiaResponse extends GuiaResponse {
   // issue #504: resumen c1/c2/c3 del gate real de enviarGuiaARevision() --
   // puramente informativo, lo muestra AbrirGuia.tsx solo en modoRevisor.
   resumen_completitud: ResumenCompletitudResponse;
+  // issue #892: false = guía de un curso cerrado, solo lectura para todos.
+  curso_activo: boolean;
 }
 
 export interface GuiaResumenResponse {
@@ -422,6 +427,12 @@ export async function enviarGuiaARevision(guiaId: number): Promise<GuiaResponse>
   return post<GuiaResponse>(`/api/v1/guias/${guiaId}/enviar-a-revision`);
 }
 
+/** retirarGuiaDeRevision() (issue #892): EnRevision -> Borrador, para que el
+ * profesor vuelva a editarla. */
+export async function retirarGuiaDeRevision(guiaId: number): Promise<GuiaResponse> {
+  return post<GuiaResponse>(`/api/v1/guias/${guiaId}/retirar-de-revision`);
+}
+
 // previsualizarGuia() (discussion #218): vista HTML de la guía renderizada con
 // la plantilla oficial, cualquier estado, aviso de borrador no oficial si no
 // está Aprobada. GET same-origin, la cookie de sesión viaja sola -- se abre en
@@ -588,6 +599,8 @@ export interface AbrirPlanificacionDocenteResponse {
   sesiones_minimas: number;
   // El mínimo solo se muestra en Borrador y Rechazada (descargarPlanificacionDocentePDF()).
   estado_guia: string;
+  // issue #892: solo lectura en un curso cerrado.
+  curso_activo: boolean;
 }
 
 export async function listarSesiones(

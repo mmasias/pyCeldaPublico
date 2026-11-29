@@ -138,9 +138,11 @@ class SesionRepository:
     def vincular(self, id: int, guia: Guia) -> None:
         sesion = self.db.get(Sesion, id)
         sesion.vinculada = True
-        self.db.commit()
+        # Issue #892: sin commit, el borrador es una sola transacción.
+        self.db.flush()
 
     def desvincular(self, id: int) -> None:
         sesion = self.db.get(Sesion, id)
         self.db.delete(sesion)
-        self.db.commit()
+        # Issue #892: sin commit, el borrador es una sola transacción.
+        self.db.flush()

@@ -20,7 +20,7 @@ state guardarBorradorGuia as "guardarBorradorGuia()" {
 
 guardarBorradorGuia -[#green]-> GUIA_ABIERTO_SALIDA
 note on link
-guarda cambios en memoria; si la Guia estaba Aprobada, pasa a Borrador
+guarda cambios en memoria (Profesor: solo en Borrador o Rechazada)
 end note
 
 @enduml

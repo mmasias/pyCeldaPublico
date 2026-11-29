@@ -47,6 +47,7 @@ package Edicion {
   usecase abrirGuia as "abrirGuia()"
   usecase guardarBorradorGuia as "guardarBorradorGuia()"
   usecase enviarGuiaARevision as "enviarGuiaARevision()"
+  usecase retirarGuiaDeRevision as "retirarGuiaDeRevision()"
   usecase importarContenidoDeGuiaHermana as "importarContenidoDeGuiaHermana()"
 }
 
@@ -97,6 +98,7 @@ Profesor -- editarPerfilPropio
 abrirGuia -- Profesor
 guardarBorradorGuia -- Profesor
 enviarGuiaARevision -- Profesor
+retirarGuiaDeRevision -- Profesor
 importarContenidoDeGuiaHermana -- Profesor
 
 Profesor -- descargarGuiaPDF

@@ -185,3 +185,247 @@
     }
 }
 @endsalt
+
+@startsalt abrirGuia-wireframe-profesor-en-revision
+{
+    {+ Vista de Docente }
+    ====
+    {<b>Guía docente</b> | [Inicio] | [Mis programas] | [Mi perfil] | [Cerrar sesión]}
+    <b>GII · Programación I</b>
+    {
+        <b>Programa:</b> Grado en Ingeniería Informática | <b>Estado:</b> [ En revisión ]
+        <b>Semestre:</b> 1 | <b>Creación:</b> 1/9/2026, 10:30:00
+        <b>Profesores:</b> | <b>Última modificación:</b> 10/9/2026, 11:20:00
+        · Ana Pérez (Responsable · Imparte) | <b>Generación del PDF:</b> --
+    }
+    ====
+    🔒 Esta guía está en revisión: no se puede editar mientras el director la revisa. Si necesitas cambiar algo, pulsa "Retirar de revisión".
+    {[Retirar de revisión] | [Previsualizar]}
+    ====
+    <b>Contenido</b>
+    <b>Contenido aprobado en memoria</b>. La guía debe ser coherente con este.
+    {#
+        <i>Tema 1. Fundamentos de la programación. Tema 2. Estructuras de control. Tema 3. Estructuras de datos.</i>
+    }
+    <b>Contenido aportado por el profesor</b>
+    {#
+        Tema 1. Fundamentos de la programación
+        Tema 2. Estructuras de control
+        Tema 3. Estructuras de datos
+    }
+    ====
+    <b>Evaluación</b>
+    {#
+        <b>Instrumento | <b>Sistema de evaluación | <b>Ponderación
+        Examen Parcial | Evaluación continua | 25%
+        ... | ... | ...
+    }
+    ====
+    <b>Bibliografía</b>
+    {#
+        <b>Tipo | <b>Referencia
+        Básica | Sedgewick, R. (2008) Introduction to programming in Java...
+        ... | ...
+    }
+    ====
+    <b>Planificación docente</b>
+    {<b>Leyenda:</b> Clase teórica · Clase práctica / de laboratorio · Clase teórico/práctica | <b>29 sesiones</b> | [Descargar planificación]}
+    {#
+        <b>#</b> | <b>Tipo</b> | <b>Descripción</b>
+        1 | Clase Teórica | Presentación de la asignatura. Introducción a la programación
+        ... | ... | ...
+    }
+    ====
+    ...
+}
+@endsalt
+
+@startsalt abrirGuia-wireframe-profesor-aprobada
+{
+    {+ Vista de Docente }
+    ====
+    {<b>Guía docente</b> | [Inicio] | [Mis programas] | [Mi perfil] | [Cerrar sesión]}
+    <b>GII · Programación I</b>
+    {
+        <b>Programa:</b> Grado en Ingeniería Informática | <b>Estado:</b> [ Aprobada ]
+        <b>Semestre:</b> 1 | <b>Creación:</b> 1/9/2026, 10:30:00
+        <b>Profesores:</b> | <b>Última modificación:</b> 10/9/2026, 11:20:00
+        · Ana Pérez (Responsable · Imparte) | <b>Generación del PDF:</b> 10/9/2026, 11:20:00
+    }
+    ====
+    🔒 Esta guía está aprobada: no se puede editar. Si detectas un error, pide al director del programa que revoque la aprobación.
+    {[Descargar PDF]}
+    ====
+    <b>Contenido</b>
+    <b>Contenido aprobado en memoria</b>. La guía debe ser coherente con este.
+    {#
+        <i>Tema 1. Fundamentos de la programación. Tema 2. Estructuras de control. Tema 3. Estructuras de datos.</i>
+    }
+    <b>Contenido aportado por el profesor</b>
+    {#
+        Tema 1. Fundamentos de la programación
+        Tema 2. Estructuras de control
+        Tema 3. Estructuras de datos
+    }
+    ====
+    <b>Evaluación</b>
+    {#
+        <b>Instrumento | <b>Sistema de evaluación | <b>Ponderación
+        Examen Parcial | Evaluación continua | 25%
+        ... | ... | ...
+    }
+    ====
+    <b>Bibliografía</b>
+    {#
+        <b>Tipo | <b>Referencia
+        Básica | Sedgewick, R. (2008) Introduction to programming in Java...
+        ... | ...
+    }
+    ====
+    <b>Planificación docente</b>
+    {<b>Leyenda:</b> Clase teórica · Clase práctica / de laboratorio · Clase teórico/práctica | <b>29 sesiones</b> | [Descargar planificación]}
+    {#
+        <b>#</b> | <b>Tipo</b> | <b>Descripción</b>
+        1 | Clase Teórica | Presentación de la asignatura. Introducción a la programación
+        ... | ... | ...
+    }
+    ====
+    ...
+}
+@endsalt
+
+@startsalt abrirGuia-wireframe-profesor-curso-cerrado
+{
+    {+ Vista de Docente }
+    ====
+    {<b>Guía docente</b> | [Inicio] | [Mis programas] | [Mi perfil] | [Cerrar sesión]}
+    <b>GII · Programación I</b>
+    {
+        <b>Programa:</b> Grado en Ingeniería Informática | <b>Estado:</b> [ Aprobada ]
+        <b>Semestre:</b> 1 | <b>Creación:</b> 1/9/2026, 10:30:00
+        <b>Profesores:</b> | <b>Última modificación:</b> 10/9/2026, 11:20:00
+        · Ana Pérez (Responsable · Imparte) | <b>Generación del PDF:</b> 10/9/2026, 11:20:00
+    }
+    ====
+    🔒 Esta guía es de un curso académico cerrado: solo se puede consultar.
+    {[Descargar PDF]}
+    ====
+    <b>Contenido</b>
+    <b>Contenido aprobado en memoria</b>. La guía debe ser coherente con este.
+    {#
+        <i>Tema 1. Fundamentos de la programación. Tema 2. Estructuras de control. Tema 3. Estructuras de datos.</i>
+    }
+    <b>Contenido aportado por el profesor</b>
+    {#
+        Tema 1. Fundamentos de la programación
+        Tema 2. Estructuras de control
+        Tema 3. Estructuras de datos
+    }
+    ====
+    <b>Evaluación</b>
+    {#
+        <b>Instrumento | <b>Sistema de evaluación | <b>Ponderación
+        Examen Parcial | Evaluación continua | 25%
+        ... | ... | ...
+    }
+    ====
+    <b>Bibliografía</b>
+    {#
+        <b>Tipo | <b>Referencia
+        Básica | Sedgewick, R. (2008) Introduction to programming in Java...
+        ... | ...
+    }
+    ====
+    <b>Planificación docente</b>
+    {<b>Leyenda:</b> Clase teórica · Clase práctica / de laboratorio · Clase teórico/práctica | <b>29 sesiones</b> | [Descargar planificación]}
+    {#
+        <b>#</b> | <b>Tipo</b> | <b>Descripción</b>
+        1 | Clase Teórica | Presentación de la asignatura. Introducción a la programación
+        ... | ... | ...
+    }
+    ====
+    ...
+}
+@endsalt
+
+@startsalt abrirGuia-wireframe-revision-curso-cerrado
+{
+    {+ Vista de Dirección · GII }
+    ====
+    {<b>Grado en Ingeniería Informática</b> | [Inicio] | [Mis programas] | [Cerrar sesión]}
+    {[Vista general] | [<b>Guías</b>]}
+    {[Materias] | [Resultados de aprendizaje] | [Competencias] | [Metodologías] | [Actividades formativas] | [Asignaturas]}
+    ====
+    {Guías › <b>Programación I</b>}
+    {
+        <b>Semestre:</b> 1 | <b>Estado:</b> [ Borrador ]
+        <b>Profesores:</b> | <b>Creación:</b> 1/9/2025, 10:30:00
+        · Ana Pérez (Responsable · Imparte) | <b>Última modificación:</b> 5/9/2025, 09:45:00
+         . | <b>Generación del PDF:</b> --
+    }
+    🔒 Esta guía es de un curso académico cerrado: solo se puede consultar.
+    {[Previsualizar]}
+    {
+        <b>Resumen de completitud</b> | Sin ítems pendientes de guardar
+        . | Ponderaciones completas
+        . | Convocatoria extraordinaria concretada
+        . | <b>Planificación docente: 29 sesiones (mínimo 25)</b>
+    }
+    ====
+    <b>Contenido</b>
+    <b>Contenido aprobado en memoria</b>. La guía debe ser coherente con este.
+    {#
+        <i>Tema 1. Fundamentos de la programación. Tema 2. Estructuras de control. Tema 3. Estructuras de datos.</i>
+    }
+    <b>Contenido aportado por el profesor</b>
+    {#
+        Tema 1. Fundamentos de la programación
+        Tema 2. Estructuras de control
+        Tema 3. Estructuras de datos
+    }
+    ====
+    <b>Evaluación</b>
+    ...
+}
+@endsalt
+
+@startsalt abrirGuia-wireframe-revision-imparte
+{
+    {+ Vista de Dirección · GII }
+    ====
+    {<b>Grado en Ingeniería Informática</b> | [Inicio] | [Mis programas] | [Cerrar sesión]}
+    {[Vista general] | [<b>Guías</b>]}
+    {[Materias] | [Resultados de aprendizaje] | [Competencias] | [Metodologías] | [Actividades formativas] | [Asignaturas]}
+    ====
+    {Guías › <b>Programación I</b>}
+    {
+        <b>Semestre:</b> 1 | <b>Estado:</b> [ En revisión ]
+        <b>Profesores:</b> | <b>Creación:</b> 1/9/2026, 10:30:00
+        · Marta Ruiz (Responsable · Imparte) | <b>Última modificación:</b> 5/9/2026, 09:45:00
+         . | <b>Generación del PDF:</b> --
+    }
+    🔒 Impartes esta asignatura: para editarla, recházala
+    {[<b>Aprobar</b>] | [<b>Rechazar</b>] | [Previsualizar]}
+    {
+        <b>Resumen de completitud</b> | Sin ítems pendientes de guardar
+        . | Ponderaciones completas
+        . | Convocatoria extraordinaria concretada
+        . | <b>Planificación docente: 29 sesiones (mínimo 25)</b>
+    }
+    ====
+    <b>Contenido</b>
+    <b>Contenido aprobado en memoria</b>. La guía debe ser coherente con este.
+    {#
+        <i>Tema 1. Fundamentos de la programación. Tema 2. Estructuras de control. Tema 3. Estructuras de datos.</i>
+    }
+    <b>Contenido aportado por el profesor</b>
+    {#
+        Tema 1. Fundamentos de la programación
+        Tema 2. Estructuras de control
+        Tema 3. Estructuras de datos
+    }
+    ====
+    <b>Evaluación</b>
+    ...
+}
+@endsalt

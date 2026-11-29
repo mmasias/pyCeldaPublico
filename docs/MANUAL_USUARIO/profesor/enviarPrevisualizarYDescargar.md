@@ -16,7 +16,9 @@
 
 </div>
 
-Cuando el temario, la evaluación, la bibliografía y la planificación docente están listos, corresponde pulsar **📤 Enviar a revisión**, en la propia guía. La guía pasa a estado **En revisión**, la pantalla vuelve a **Inicio**, donde la guía ya aparece **En revisión** en la lista, y queda a la espera de que el director de programa la apruebe o la rechace. No hay pantalla de confirmación intermedia.
+Cuando el temario, la evaluación, la bibliografía y la planificación docente están listos, corresponde pulsar **📤 Enviar a revisión**, en la propia guía. La guía pasa a estado **En revisión**, la pantalla vuelve a **Inicio**, donde la guía ya aparece **En revisión** en la lista, y queda a la espera de que el director de programa la apruebe o la rechace. No hay pantalla de confirmación intermedia. El envío queda en el historial de la guía.
+
+Mientras está **En revisión**, la guía no se puede editar. Si hace falta cambiar algo, [**↩️ Retirar de revisión**](redactarLaGuia.md#retirar-la-guía-de-revisión) la devuelve a **Borrador**; después hay que enviarla otra vez. Solo se puede enviar una guía en **Borrador** o **Rechazada** de un curso académico abierto.
 
 El envío no incluye el texto del temario que no se haya guardado: si lo hay, antes de enviar pyCelda pregunta "Tienes cambios sin guardar en el contenido. ¿Salir sin guardarlos?". Para no perderlo, cancelar, pulsar [**💾 Guardar borrador**](redactarLaGuia.md#editar-y-guardar-el-temario) y enviar después.
 
@@ -57,7 +59,9 @@ Mientras la guía no está **Aprobada**, **👁️ Previsualizar** muestra el do
 
 El botón **⬇️ Descargar PDF** solo aparece mientras la guía está **Aprobada**. Al pulsarlo, el navegador descarga el documento oficial con el nombre `guia-<número>.pdf`.
 
-El PDF se genera en el momento a partir de la guía. pyCelda no guarda una copia de cada versión aprobada: si la guía vuelve a **Borrador** para editarla, el botón desaparece hasta la siguiente aprobación. Conviene descargar el PDF mientras la guía está aprobada si se necesita conservar esa versión.
+El PDF se genera en el momento a partir de la guía. pyCelda no guarda una copia de cada versión aprobada: solo hay PDF oficial mientras la guía está **Aprobada**. Si el director revoca la aprobación, el botón desaparece hasta la siguiente aprobación (y la descarga se rechaza aunque la guía haya estado aprobada antes); mientras tanto, la guía se consulta con **👁️ Previsualizar**. Conviene descargar el PDF mientras la guía está aprobada si se necesita conservar esa versión. Las guías aprobadas de cursos cerrados se siguen pudiendo descargar.
+
+Una guía aprobada no se puede editar: la ficha sale en solo lectura, con el aviso "🔒 Esta guía está aprobada: no se puede editar. Si detectas un error, pide al director del programa que revoque la aprobación." y **⬇️ Descargar PDF** como único botón. Si se detecta un error, hay que pedir al director de programa que revoque la aprobación; la guía vuelve a **Borrador**, se corrige y se envía de nuevo a revisión.
 
 La planificación docente no forma parte del documento oficial: se descarga aparte, con [**⬇️ Descargar planificación**](planificacionDocenteYCronograma.md#descargar-la-planificación), en la sección **Planificación docente** de la guía (ver [Planificación docente y cronograma](planificacionDocenteYCronograma.md#descargar-la-planificación)).
 

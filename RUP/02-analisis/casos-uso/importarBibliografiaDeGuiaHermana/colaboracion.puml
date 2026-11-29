@@ -26,6 +26,8 @@ ImportarBibliografiaDeGuiaHermanaView --> ImportarBibliografiaDeGuiaHermanaContr
 
 ImportarBibliografiaDeGuiaHermanaController --> GuiaRepository: <font size=8>obtener(guiaDestinoId) : Guia
 
+ImportarBibliografiaDeGuiaHermanaController --> Guia: <font size=8>motivoSoloLectura(comoDirector=false) [409 si EnRevision, Aprobada o curso cerrado]
+
 ImportarBibliografiaDeGuiaHermanaController --> AsignaturaProgramaRepository: <font size=8>listarHermanas(asignaturaProgramaId) : lista de AsignaturaPrograma
 
 ImportarBibliografiaDeGuiaHermanaController --> GuiaRepository: <font size=8>listarImportablesDe(hermanas, cursoAcademicoId) : lista de Guia [Aprobada o EnRevision]
@@ -38,7 +40,7 @@ ImportarBibliografiaDeGuiaHermanaController --> ImportarBibliografiaDeGuiaHerman
 
 ImportarBibliografiaDeGuiaHermanaController --> ReferenciaBibliograficaRepository: <font size=8>reemplazarDesde(guiaDestinoId, referenciasOrigen) [borra todas; copia tipo, referencia y vinculada]
 
-ImportarBibliografiaDeGuiaHermanaController --> Guia: <font size=8>confirmarGuardado() [Aprobada -> Borrador]
+ImportarBibliografiaDeGuiaHermanaController --> Guia: <font size=8>confirmarGuardado() [fecha de última modificación; sin cambio de estado]
 
 ImportarBibliografiaDeGuiaHermanaController --> HistorialCambio: <font size=8>registrar(campo="bibliografia", ...) [origen en comentario]
 

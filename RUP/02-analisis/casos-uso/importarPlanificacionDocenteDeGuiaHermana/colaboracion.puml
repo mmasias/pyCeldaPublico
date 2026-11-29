@@ -26,6 +26,8 @@ ImportarPlanificacionDocenteDeGuiaHermanaView --> ImportarPlanificacionDocenteDe
 
 ImportarPlanificacionDocenteDeGuiaHermanaController --> GuiaRepository: <font size=8>obtener(guiaDestinoId) : Guia
 
+ImportarPlanificacionDocenteDeGuiaHermanaController --> Guia: <font size=8>motivoSoloLectura(comoDirector=false) [409 si EnRevision, Aprobada o curso cerrado]
+
 ImportarPlanificacionDocenteDeGuiaHermanaController --> AsignaturaProgramaRepository: <font size=8>listarHermanas(asignaturaProgramaId) : lista de AsignaturaPrograma
 
 ImportarPlanificacionDocenteDeGuiaHermanaController --> GuiaRepository: <font size=8>listarImportablesDe(hermanas, cursoAcademicoId) : lista de Guia [Aprobada o EnRevision]
@@ -38,7 +40,7 @@ ImportarPlanificacionDocenteDeGuiaHermanaController --> ImportarPlanificacionDoc
 
 ImportarPlanificacionDocenteDeGuiaHermanaController --> SesionRepository: <font size=8>reemplazarDesde(guiaDestinoId, sesionesOrigen) [borra todas; copia tipo, descripcion y vinculada; renumera 1..N]
 
-ImportarPlanificacionDocenteDeGuiaHermanaController --> Guia: <font size=8>confirmarGuardado() [Aprobada -> Borrador]
+ImportarPlanificacionDocenteDeGuiaHermanaController --> Guia: <font size=8>confirmarGuardado() [fecha de última modificación; sin cambio de estado]
 
 ImportarPlanificacionDocenteDeGuiaHermanaController --> HistorialCambio: <font size=8>registrar(campo="planificacion_docente", ...) [origen en comentario]
 

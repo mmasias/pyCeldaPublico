@@ -47,6 +47,8 @@ Un `Profesor` asignado a una `AsignaturaPrograma` puede ser **responsable** de e
 - Los dos papeles editan la guía por igual: el papel no cambia permisos.
 - Si cambia de verdad quién imparte y la `Guia` activa de esa `AsignaturaPrograma` está `Aprobada`, pasa a `EnRevision`, igual que al asignar o desasignar a quien imparte. Si solo cambia el papel de responsable, la `Guia` no cambia de estado: el PDF solo lista a quien imparte. Volver a marcar lo que ya estaba no dispara nada.
 
+**Guías de cursos cerrados** (issue [#892](https://github.com/mmasias/pyCelda/issues/892), punto 4): el efecto sobre la `Guia` (vuelta a `EnRevision` o actualización de su copia del profesorado) solo alcanza a la guía del curso académico activo; las de cursos cerrados, de solo lectura para todos, no se tocan.
+
 ## Notas de diseño y trazabilidad
 
 - Origen: issue [#824](https://github.com/mmasias/pyCelda/issues/824) (decisión de Manuel, 2026-11-17) e issue de implementación [#825](https://github.com/mmasias/pyCelda/issues/825). PULSO necesita distinguir la lista de responsables de la de quienes imparten.

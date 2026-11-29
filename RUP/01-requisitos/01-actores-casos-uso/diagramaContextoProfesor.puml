@@ -152,4 +152,8 @@ ASIGNATURAS_PROGRAMA_ABIERTO --> INICIO_ABIERTO : abrirInicio()
 GUIA_ABIERTO --> INICIO_ABIERTO : enviarGuiaARevision()
 GUIA_ABIERTO --> GUIA_ABIERTO : enviarGuiaARevision()
 
+' retirarGuiaDeRevision() (issue #892): EnRevision -> Borrador a manos del profesor;
+' la guia sigue abierta, ya editable
+GUIA_ABIERTO --> GUIA_ABIERTO : retirarGuiaDeRevision()
+
 @enduml

@@ -30,6 +30,7 @@ Recuento actual (verificado contra las carpetas, issue [#662](https://github.com
 |[`rechazarGuia()`](rechazarGuia/README.md)|Hecho|
 |[`escalarGuiaAAprobada()`](escalarGuiaAAprobada/README.md)|Hecho|
 |[`revocarAprobacionGuia()`](revocarAprobacionGuia/README.md)|Hecho|
+|[`retirarGuiaDeRevision()`](retirarGuiaDeRevision/README.md)|Hecho|
 |[`notificarGuiasActualizadas()`](notificarGuiasActualizadas/README.md)|Hecho -- sin endpoint que toque base de datos|
 |[`descargarGuiaPDF()`](descargarGuiaPDF/README.md)|Hecho -- render real WeasyPrint (v1, [#218](https://github.com/mmasias/pyCelda/discussions/218))|
 |[`previsualizarGuia()`](previsualizarGuia/README.md)|Hecho -- vista HTML, misma plantilla que `descargarGuiaPDF()`|
@@ -196,3 +197,7 @@ Ninguna ficha nueva ni retirada: 130 carpetas con ficha. Rehecha: [`editarTextoS
 ## Roles del profesorado (issue [#824](https://github.com/mmasias/pyCelda/issues/824))
 
 1 ficha nueva: 133 carpetas con ficha. [`cambiarRolesProfesorAsignaturaPrograma()`](cambiarRolesProfesorAsignaturaPrograma/README.md): papel de un `Profesor` asignado a una `AsignaturaPrograma` (responsable, imparte o ambas), con la regla "al menos uno imparte". Retocadas: [`asignarProfesorAAsignaturaPrograma()`](asignarProfesorAAsignaturaPrograma/README.md) y [`desasignarProfesorAsignaturaPrograma()`](desasignarProfesorAsignaturaPrograma/README.md).
+
+## Guía congelada para el profesor (issue [#892](https://github.com/mmasias/pyCelda/issues/892))
+
+1 ficha nueva: 134 carpetas con ficha. [`retirarGuiaDeRevision()`](retirarGuiaDeRevision/README.md) (issue [#892](https://github.com/mmasias/pyCelda/issues/892)): el `Profesor` retira de revisión su guía `EnRevision` para volver a editarla.

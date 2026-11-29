@@ -4,6 +4,7 @@ skinparam linetype polyline
 
 state GUIA_ABIERTO
 state GUIAS_DEL_PROGRAMA_ABIERTOS_SALIDA as "GUIAS_DEL_PROGRAMA_ABIERTO"
+state GUIA_ABIERTO_SALIDA as "GUIA_ABIERTO"
 
 GUIA_ABIERTO -[#green]-> aprobarGuia
 note on link
@@ -12,17 +13,63 @@ end note
 
 state aprobarGuia as "aprobarGuia()" {
 
-    [*] -[#green]-> [*]
+    state c1 <<choice>>
+    state c2 <<choice>>
+    state " " as ConfirmandoIncumplimientos
+
+    [*] -[#green]-> c1
+
+    c1 -[#red]-> [*]
     note on link
+    [Guia con PonderacionEvaluacion, ReferenciaBibliografica o Sesion pendientes de guardar]
+    <b>Sistema</b> presenta error de ítems sin guardar
+    end note
+
+    c1 -[#green]-> c2
+
+    c2 -[#green]-> [*]
+    note on link
+    [Guia que cumple las condiciones de completitud del envío]
     <b>Sistema</b> presenta Guia aprobada, con estado anterior, estado actual y comentario registrado
     <b>Sistema</b> permite solicitar volver a las guías
     <b>DirectorPrograma</b> solicita volver a las guías
+    end note
+
+    c2 -[#green]-> ConfirmandoIncumplimientos
+    note on link
+    [Guia que no cumple alguna condición de completitud del envío]
+    <b>Sistema</b> presenta la lista de condiciones que no se cumplen
+    <b>Sistema</b> permite solicitar confirmar/cancelar
+    end note
+
+    ConfirmandoIncumplimientos -[#green]-> [*]
+    note on link
+    <b>DirectorPrograma</b> solicita confirmar
+    <b>Sistema</b> presenta Guia aprobada, con estado anterior, estado actual y comentario registrado
+    <b>Sistema</b> permite solicitar volver a las guías
+    <b>DirectorPrograma</b> solicita volver a las guías
+    end note
+
+    ConfirmandoIncumplimientos -[#blue]-> [*]
+    note on link
+    <b>DirectorPrograma</b> solicita cancelar
     end note
 }
 
 aprobarGuia -[#green]-> GUIAS_DEL_PROGRAMA_ABIERTOS_SALIDA
 note on link
-EnRevision -> Aprobada; registra "aprobada sin incidencia" en HistorialCambio
+EnRevision -> Aprobada; registra "aprobada sin incidencia"
+o "aprobada con incumplimientos: lista" en HistorialCambio
+end note
+
+aprobarGuia -[#red]-> GUIA_ABIERTO_SALIDA
+note on link
+ítems sin guardar, sigue en la guía
+end note
+
+aprobarGuia -[#blue]-> GUIA_ABIERTO_SALIDA
+note on link
+<b>Sistema</b> presenta la Guia sin cambios
 end note
 
 @enduml

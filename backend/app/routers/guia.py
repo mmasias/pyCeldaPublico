@@ -18,7 +18,8 @@ from app.core.database import get_db
 from app.models.guia import (
     CAMPO_CORRECCION_DIRECTOR,
     COMENTARIO_CORRECCION_DIRECTOR,
-    COMENTARIO_EDICION_PROFESOR,
+    COMENTARIO_ENVIO_PROFESOR,
+    COMENTARIO_RETIRADA_PROFESOR,
     COMENTARIOS_RESERVADOS,
     LIMITE_CONTENIDO_GUIA,
     Guia,
@@ -113,12 +114,30 @@ def _tiene_acceso_a_guia(
     return False
 
 
+def exigir_guia_editable(guia, como_director: bool) -> None:
+    """Issue #892: 409 si la guía no admite la escritura (curso inactivo para
+    todos; EnRevision y Aprobada para el Profesor). La regla vive en
+    Guia.motivo_solo_lectura; esto solo la traduce a HTTP."""
+    motivo = guia.motivo_solo_lectura(como_director)
+    if motivo is not None:
+        raise HTTPException(status_code=409, detail=motivo)
+
+
+def exigir_transicion(guia, accion: str) -> None:
+    """Issue #892, punto 2: 409 si la transición no sale de un estado de
+    origen de guia.puml o la guía es de un curso inactivo."""
+    motivo = guia.motivo_transicion_no_permitida(accion)
+    if motivo is not None:
+        raise HTTPException(status_code=409, detail=motivo)
+
+
 def autorizar_escritura_guia(
     db: Session,
     guia,
     profesor_id: int | None,
     director_programa_id: int | None,
     detalle: str = "Guia no encontrada",
+    escritura: bool = True,
 ) -> bool:
     """Autorización de escritura sobre el contenido de una Guia (issue #612,
     Parte 2 de #601). Devuelve True si quien escribe lo hace como
@@ -127,7 +146,11 @@ def autorizar_escritura_guia(
 
     Si el email resuelve a ambos roles y el Profesor tiene asignada la asignatura,
     gana la rama Profesor (comportamiento previo, sin transición de estado):
-    criterio conservador."""
+    criterio conservador.
+
+    Issue #892: con `escritura` (por defecto) exige además que la guía admita
+    la escritura (exigir_guia_editable, 409). Las lecturas de las pantallas
+    de gestión pasan escritura=False."""
     if (
         profesor_id is not None
         and guia.asignatura_programa_id is not None
@@ -135,10 +158,38 @@ def autorizar_escritura_guia(
             guia.asignatura_programa_id, profesor_id
         )
     ):
-        return False
-    if _es_director_de_la_guia(db, guia, director_programa_id):
-        return True
-    raise HTTPException(status_code=404, detail=detalle)
+        como_director = False
+    elif _es_director_de_la_guia(db, guia, director_programa_id):
+        como_director = True
+    else:
+        raise HTTPException(status_code=404, detail=detalle)
+    if escritura:
+        exigir_guia_editable(guia, como_director)
+    return como_director
+
+
+def autorizar_escritura_profesor(
+    db: Session, guia, profesor_id: int, detalle: str = "Guia no encontrada"
+) -> None:
+    """Rutas de escritura solo del Profesor asignado (importaciones, generar
+    genéricas): 404 si no la tiene asignada, 409 si la guía no admite su
+    escritura (issue #892)."""
+    if guia is None or guia.asignatura_programa_id is None or not (
+        AsignaturaProgramaRepository(db).esta_asignado(
+            guia.asignatura_programa_id, profesor_id
+        )
+    ):
+        raise HTTPException(status_code=404, detail=detalle)
+    exigir_guia_editable(guia, como_director=False)
+
+
+def hay_pendientes(db: Session, guia_id: int) -> bool:
+    """Regla c1 de enviarGuiaARevision: ítems añadidos y no guardados."""
+    return (
+        PonderacionEvaluacionRepository(db).existe_pendiente_de(guia_id)
+        or ReferenciaBibliograficaRepository(db).existe_pendiente_de(guia_id)
+        or SesionRepository(db).existe_pendiente_de(guia_id)
+    )
 
 
 def aplicar_regla_de_estado_por_escritura(
@@ -154,26 +205,15 @@ def aplicar_regla_de_estado_por_escritura(
     referencia o una sesión vinculados, duplicar una sesión, texto de
     convocatorias). Director: transición de la corrección excepcional (#612)
     o, si no la hay, fila de corrección (#731). Profesor: confirmar_guardado(),
-    que devuelve una Aprobada a Borrador; ese paso deja su fila de estado
-    (#731). Todas las filas llevan la misma fecha que fecha_ultima_modificacion,
-    de la que depende ultima_actualizacion_rol. NO hace commit."""
+    que solo mueve la fecha: desde #892 el Profesor no escribe sobre una guía
+    EnRevision ni Aprobada (409 antes, en exigir_guia_editable), así que ya no
+    hay transición Aprobada -> Borrador por escritura del Profesor. Todas las
+    filas llevan la misma fecha que fecha_ultima_modificacion, de la que
+    depende ultima_actualizacion_rol. NO hace commit."""
     ahora = datetime.now(UTC)
     if como_director:
         aplicar_transicion_por_correccion_del_director(
             db, guia, director_programa_id, fecha=ahora, marcar_correccion=True
-        )
-    elif guia.estado == "Aprobada":
-        db.add(
-            HistorialCambio.registrar(
-                guia_id=guia.id,
-                autor_tipo=AUTOR_TIPO_PROFESOR,
-                autor_id=profesor_id,
-                campo="estado",
-                valor_anterior="Aprobada",
-                valor_nuevo="Borrador",
-                comentario=COMENTARIO_EDICION_PROFESOR,
-                fecha=ahora,
-            )
         )
     guia.confirmar_guardado(ahora)
 
@@ -325,19 +365,55 @@ def abrir_guia(
         # issue #504: mismos métodos que el gate real de enviar_guia_a_revision
         # (líneas 289-309 más abajo) -- no reimplementa la lógica de negocio.
         resumen_completitud=ResumenCompletitudResponse(
-            sin_pendientes=not (
-                ponderacion_repo.existe_pendiente_de(guia_id)
-                or referencia_repo.existe_pendiente_de(guia_id)
-                or sesion_repo.existe_pendiente_de(guia_id)
-            ),
+            sin_pendientes=not hay_pendientes(db, guia_id),
             ponderaciones_ok=bloqueo_ponderaciones is None,
             motivo_ponderaciones=bloqueo_ponderaciones,
             planificacion_docente_ok=guia.planificacion_docente_completa(),
             sesiones_vinculadas=guia.sesiones_vinculadas_count(),
             convocatoria_ok=bloqueo_convocatoria is None,
             motivo_convocatoria=bloqueo_convocatoria,
+            # issue #892: la lista que enseña la confirmación de aprobar o
+            # escalar del DirectorPrograma.
+            incumplimientos=guia.incumplimientos_envio(),
         ),
+        curso_activo=guia.es_de_curso_activo(),
     )
+
+
+def _sincronizar_coleccion(
+    db: Session,
+    guia,
+    items,
+    cambios: tuple[list[int], list[int]],
+    repo,
+    autor_tipo: str,
+    autor_id: int,
+    campo: str | None,
+    nombre: str | None,
+) -> None:
+    """Aplica vincular/desvincular de una colección del borrador (sin commit)
+    y, si `campo`, deja la fila de historial con el recuento real (#892)."""
+    a_vincular, a_desvincular = cambios
+    vinculadas = {i.id for i in items if i.vinculada}
+    quitadas = len([id_ for id_ in a_desvincular if id_ in vinculadas])
+    if campo is not None and (a_vincular or quitadas):
+        antes = len(vinculadas)
+        despues = antes + len(a_vincular) - quitadas
+        db.add(
+            HistorialCambio.registrar(
+                guia_id=guia.id,
+                autor_tipo=autor_tipo,
+                autor_id=autor_id,
+                campo=campo,
+                valor_anterior=f"{antes} {nombre}",
+                valor_nuevo=f"{despues} {nombre}",
+                comentario=f"{len(a_vincular)} añadida(s), {quitadas} quitada(s)"[:200],
+            )
+        )
+    for id_ in a_vincular:
+        repo.vincular(id_, guia)
+    for id_ in a_desvincular:
+        repo.desvincular(id_)
 
 
 @router.put("/guias/{guia_id}/borrador", response_model=GuiaResponse)
@@ -377,53 +453,44 @@ def guardar_borrador_guia(
             ),
         )
 
-    a_vincular, a_desvincular = guia.sincronizar_ponderaciones(
-        datos.ids_ponderaciones_final
+    # Issue #892: el borrador se guarda en una sola transacción (vincular y
+    # desvincular ya no hacen commit por ítem; el commit es el de
+    # guia_repo.actualizar al final). El recuento de "quitadas" cuenta solo
+    # las que estaban vinculadas: descartar un pendiente nunca guardado no
+    # quita nada de la guía.
+    _sincronizar_coleccion(
+        db,
+        guia,
+        guia.ponderaciones,
+        guia.sincronizar_ponderaciones(datos.ids_ponderaciones_final),
+        ponderacion_repo,
+        autor_tipo,
+        autor_id,
+        "ponderaciones_evaluacion",
+        "ponderaciones",
     )
-    if a_vincular or a_desvincular:
-        antes = len([p for p in guia.ponderaciones if p.vinculada])
-        despues = antes + len(a_vincular) - len(a_desvincular)
-        db.add(
-            HistorialCambio.registrar(
-                guia_id=guia.id,
-                autor_tipo=autor_tipo,
-                autor_id=autor_id,
-                campo="ponderaciones_evaluacion",
-                valor_anterior=f"{antes} ponderaciones",
-                valor_nuevo=f"{despues} ponderaciones",
-                comentario=f"{len(a_vincular)} añadida(s), {len(a_desvincular)} quitada(s)"[:200],
-            )
-        )
-    for id_ in a_vincular:
-        ponderacion_repo.vincular(id_, guia)
-    for id_ in a_desvincular:
-        ponderacion_repo.desvincular(id_)
-
-    a_vincular, a_desvincular = guia.sincronizar_referencias(datos.ids_referencias_final)
-    if a_vincular or a_desvincular:
-        antes = len([r for r in guia.referencias if r.vinculada])
-        despues = antes + len(a_vincular) - len(a_desvincular)
-        db.add(
-            HistorialCambio.registrar(
-                guia_id=guia.id,
-                autor_tipo=autor_tipo,
-                autor_id=autor_id,
-                campo="referencias_bibliograficas",
-                valor_anterior=f"{antes} referencias",
-                valor_nuevo=f"{despues} referencias",
-                comentario=f"{len(a_vincular)} añadida(s), {len(a_desvincular)} quitada(s)"[:200],
-            )
-        )
-    for id_ in a_vincular:
-        referencia_repo.vincular(id_, guia)
-    for id_ in a_desvincular:
-        referencia_repo.desvincular(id_)
-
-    a_vincular, a_desvincular = guia.sincronizar_sesiones(datos.ids_sesiones_final)
-    for id_ in a_vincular:
-        sesion_repo.vincular(id_, guia)
-    for id_ in a_desvincular:
-        sesion_repo.desvincular(id_)
+    _sincronizar_coleccion(
+        db,
+        guia,
+        guia.referencias,
+        guia.sincronizar_referencias(datos.ids_referencias_final),
+        referencia_repo,
+        autor_tipo,
+        autor_id,
+        "referencias_bibliograficas",
+        "referencias",
+    )
+    _sincronizar_coleccion(
+        db,
+        guia,
+        guia.sesiones,
+        guia.sincronizar_sesiones(datos.ids_sesiones_final),
+        sesion_repo,
+        autor_tipo,
+        autor_id,
+        None,
+        None,
+    )
 
     if datos.contenido is not None:
         contenido_anterior = guia.actualizar_contenido(datos.contenido)
@@ -450,55 +517,111 @@ def guardar_borrador_guia(
     return guia_repo.actualizar(guia)
 
 
+def _guia_del_profesor_o_404(db: Session, guia_id: int, profesor_id: int) -> Guia:
+    guia = GuiaRepository(db).obtener(guia_id)
+    if guia is None or guia.asignatura_programa_id is None or not (
+        AsignaturaProgramaRepository(db).esta_asignado(
+            guia.asignatura_programa_id, profesor_id
+        )
+    ):
+        raise HTTPException(status_code=404, detail="Guia no encontrada")
+    return guia
+
+
+def _guia_del_director_o_404(db: Session, guia_id: int, director_programa_id: int) -> Guia:
+    guia = GuiaRepository(db).obtener(guia_id)
+    if guia is None or guia.programa_id is None or not ProgramaRepository(db).dirige(
+        guia.programa_id, director_programa_id
+    ):
+        raise HTTPException(status_code=404, detail="Guia no encontrada")
+    return guia
+
+
+def _registrar_transicion(
+    db: Session,
+    guia: Guia,
+    estado_anterior: str,
+    autor_tipo: str,
+    autor_id: int,
+    comentario: str | None,
+) -> None:
+    db.add(
+        HistorialCambio.registrar(
+            guia_id=guia.id,
+            autor_tipo=autor_tipo,
+            autor_id=autor_id,
+            campo="estado",
+            valor_anterior=estado_anterior,
+            valor_nuevo=guia.estado,
+            comentario=comentario[:200] if comentario is not None else None,
+        )
+    )
+
+
+_DETALLE_PENDIENTES = "Hay items sin guardar -- guarda el borrador primero"
+# #896, punto 4: el 409 de aprobar/escalar va dirigido al DirectorPrograma.
+_DETALLE_PENDIENTES_DIRECTOR = (
+    "La guía tiene ítems sin guardar: guárdalos como corrección "
+    "o pide al profesor que los resuelva"
+)
+
+
 @router.post("/guias/{guia_id}/enviar-a-revision", response_model=GuiaResponse)
 def enviar_guia_a_revision(
     guia_id: int,
     db: Session = Depends(get_db),
     profesor_id: int = Depends(get_current_profesor_id),
 ) -> GuiaResponse:
-    guia_repo = GuiaRepository(db)
-    ponderacion_repo = PonderacionEvaluacionRepository(db)
-    referencia_repo = ReferenciaBibliograficaRepository(db)
-    sesion_repo = SesionRepository(db)
+    guia = _guia_del_profesor_o_404(db, guia_id, profesor_id)
+    exigir_transicion(guia, "enviar_a_revision")
 
-    guia = guia_repo.obtener(guia_id)
-    if guia is None:
-        raise HTTPException(status_code=404, detail="Guia no encontrada")
+    if hay_pendientes(db, guia_id):
+        raise HTTPException(status_code=409, detail=_DETALLE_PENDIENTES)
 
-    asignatura_repo = AsignaturaProgramaRepository(db)
-    if guia.asignatura_programa_id is None or not asignatura_repo.esta_asignado(
-        guia.asignatura_programa_id, profesor_id
-    ):
-        raise HTTPException(status_code=404, detail="Guia no encontrada")
+    # c2-c4 (issue #892: la misma lista que avisa al DirectorPrograma).
+    incumplimientos = guia.incumplimientos_envio()
+    if incumplimientos:
+        raise HTTPException(status_code=422, detail=incumplimientos[0])
 
-    if (
-        ponderacion_repo.existe_pendiente_de(guia_id)
-        or referencia_repo.existe_pendiente_de(guia_id)
-        or sesion_repo.existe_pendiente_de(guia_id)
-    ):
-        raise HTTPException(
-            status_code=409, detail="Hay items sin guardar -- guarda el borrador primero"
-        )
-
-    bloqueo_ponderaciones = guia.bloqueo_ponderaciones()
-    if bloqueo_ponderaciones is not None:
-        raise HTTPException(status_code=422, detail=bloqueo_ponderaciones)
-
-    if not guia.planificacion_docente_completa():
-        raise HTTPException(
-            status_code=422,
-            detail=(
-                "Planificación docente incompleta: "
-                f"{guia.sesiones_vinculadas_count()} de {guia.sesiones_minimas} sesiones"
-            ),
-        )
-
-    bloqueo_convocatoria = guia.bloqueo_convocatoria()
-    if bloqueo_convocatoria is not None:
-        raise HTTPException(status_code=422, detail=bloqueo_convocatoria)
-
+    estado_anterior = guia.estado
     guia.enviar_a_revision()
-    return guia_repo.actualizar(guia)
+    # Issue #892, punto 7: el envío deja fila de historial (y mueve "Última
+    # actualización").
+    _registrar_transicion(
+        db, guia, estado_anterior, AUTOR_TIPO_PROFESOR, profesor_id,
+        COMENTARIO_ENVIO_PROFESOR,
+    )
+    return GuiaRepository(db).actualizar(guia)
+
+
+@router.post("/guias/{guia_id}/retirar-de-revision", response_model=GuiaResponse)
+def retirar_guia_de_revision(
+    guia_id: int,
+    db: Session = Depends(get_db),
+    profesor_id: int = Depends(get_current_profesor_id),
+) -> GuiaResponse:
+    """retirarGuiaDeRevision() (issue #892): EnRevision -> Borrador a manos del
+    Profesor asignado, para volver a editarla. Deja fila de historial."""
+    guia = _guia_del_profesor_o_404(db, guia_id, profesor_id)
+    exigir_transicion(guia, "retirar_de_revision")
+    estado_anterior = guia.estado
+    guia.retirar_de_revision()
+    _registrar_transicion(
+        db, guia, estado_anterior, AUTOR_TIPO_PROFESOR, profesor_id,
+        COMENTARIO_RETIRADA_PROFESOR,
+    )
+    return GuiaRepository(db).actualizar(guia)
+
+
+def _comentario_aprobacion(guia: Guia, sin_incidencia: str, prefijo: str) -> str:
+    """Issue #892, punto 3: aprobar o escalar con condiciones c2-c4 sin cumplir
+    es decisión del DirectorPrograma; la fila lo dice. Con los motivos
+    resumidos (#896, punto 1): el historial es el único rastro y los tres
+    tienen que caber enteros en los 200 caracteres de la columna."""
+    incumplimientos = guia.incumplimientos_resumidos()
+    if not incumplimientos:
+        return sin_incidencia
+    return f"{prefijo} con incumplimientos: {'; '.join(incumplimientos)}"
 
 
 @router.post("/guias/{guia_id}/aprobar", response_model=GuiaResponse)
@@ -507,28 +630,20 @@ def aprobar_guia(
     db: Session = Depends(get_db),
     director_programa_id: int = Depends(get_current_director_programa_id),
 ) -> GuiaResponse:
-    guia_repo = GuiaRepository(db)
-    guia = guia_repo.obtener(guia_id)
-    if guia is None or guia.programa_id is None or not ProgramaRepository(db).dirige(
-        guia.programa_id, director_programa_id
-    ):
-        raise HTTPException(status_code=404, detail="Guia no encontrada")
+    guia = _guia_del_director_o_404(db, guia_id, director_programa_id)
+    exigir_transicion(guia, "aprobar")
+    # Issue #892, punto 3: los pendientes no se avisan, bloquean.
+    if hay_pendientes(db, guia_id):
+        raise HTTPException(status_code=409, detail=_DETALLE_PENDIENTES_DIRECTOR)
 
+    comentario = _comentario_aprobacion(guia, "aprobada sin incidencia", "aprobada")
     estado_anterior = guia.estado
     guia.aprobar()
-
-    historial = HistorialCambio.registrar(
-        guia_id=guia.id,
-        autor_tipo=AUTOR_TIPO_DIRECTOR_PROGRAMA,
-        autor_id=director_programa_id,
-        campo="estado",
-        valor_anterior=estado_anterior,
-        valor_nuevo=guia.estado,
-        comentario="aprobada sin incidencia",
+    _registrar_transicion(
+        db, guia, estado_anterior, AUTOR_TIPO_DIRECTOR_PROGRAMA,
+        director_programa_id, comentario,
     )
-    db.add(historial)
-
-    return guia_repo.actualizar(guia)
+    return GuiaRepository(db).actualizar(guia)
 
 
 def _rechazar_comentario_reservado(comentario: str | None) -> None:
@@ -549,11 +664,8 @@ def rechazar_guia(
     director_programa_id: int = Depends(get_current_director_programa_id),
 ) -> GuiaResponse:
     guia_repo = GuiaRepository(db)
-    guia = guia_repo.obtener(guia_id)
-    if guia is None or guia.programa_id is None or not ProgramaRepository(db).dirige(
-        guia.programa_id, director_programa_id
-    ):
-        raise HTTPException(status_code=404, detail="Guia no encontrada")
+    guia = _guia_del_director_o_404(db, guia_id, director_programa_id)
+    exigir_transicion(guia, "rechazar")
 
     _rechazar_comentario_reservado(datos.comentario)
 
@@ -580,27 +692,20 @@ def escalar_guia_a_aprobada(
     db: Session = Depends(get_db),
     director_programa_id: int = Depends(get_current_director_programa_id),
 ) -> GuiaResponse:
-    guia_repo = GuiaRepository(db)
-    guia = guia_repo.obtener(guia_id)
-    if guia is None or guia.programa_id is None or not ProgramaRepository(db).dirige(
-        guia.programa_id, director_programa_id
-    ):
-        raise HTTPException(status_code=404, detail="Guia no encontrada")
+    guia = _guia_del_director_o_404(db, guia_id, director_programa_id)
+    exigir_transicion(guia, "escalar_a_aprobada")
+    if hay_pendientes(db, guia_id):
+        raise HTTPException(status_code=409, detail=_DETALLE_PENDIENTES_DIRECTOR)
 
-    estado_anterior = guia.escalar_a_aprobada()
-
-    historial = HistorialCambio.registrar(
-        guia_id=guia.id,
-        autor_tipo=AUTOR_TIPO_DIRECTOR_PROGRAMA,
-        autor_id=director_programa_id,
-        campo="estado",
-        valor_anterior=estado_anterior,
-        valor_nuevo=guia.estado,
-        comentario="escalada a aprobada sin incidencia",
+    comentario = _comentario_aprobacion(
+        guia, "escalada a aprobada sin incidencia", "escalada a aprobada"
     )
-    db.add(historial)
-
-    return guia_repo.actualizar(guia)
+    estado_anterior = guia.escalar_a_aprobada()
+    _registrar_transicion(
+        db, guia, estado_anterior, AUTOR_TIPO_DIRECTOR_PROGRAMA,
+        director_programa_id, comentario,
+    )
+    return GuiaRepository(db).actualizar(guia)
 
 
 @router.post("/guias/{guia_id}/revocar-aprobacion", response_model=GuiaResponse)
@@ -611,11 +716,8 @@ def revocar_aprobacion_guia(
     director_programa_id: int = Depends(get_current_director_programa_id),
 ) -> GuiaResponse:
     guia_repo = GuiaRepository(db)
-    guia = guia_repo.obtener(guia_id)
-    if guia is None or guia.programa_id is None or not ProgramaRepository(db).dirige(
-        guia.programa_id, director_programa_id
-    ):
-        raise HTTPException(status_code=404, detail="Guia no encontrada")
+    guia = _guia_del_director_o_404(db, guia_id, director_programa_id)
+    exigir_transicion(guia, "revocar_aprobacion")
 
     _rechazar_comentario_reservado(datos.comentario)
 
@@ -761,8 +863,12 @@ def descargar_guia_pdf(
     ):
         raise HTTPException(status_code=404, detail="Guia no encontrada")
 
+    # Issue #892, punto 5: solo de guías Aprobada, aunque la guía haya estado
+    # aprobada antes. Las demás se consultan con la previsualización.
     if not guia.tiene_pdf_generado():
-        raise HTTPException(status_code=409, detail="PDF no generado todavía")
+        raise HTTPException(
+            status_code=409, detail="La guía no está aprobada: no tiene PDF oficial"
+        )
 
     # Render real de la plantilla oficial desde la fila Guia (v1, discussion
     # #218): re-render en cada descarga, sin almacenar bytes (D3). El temario

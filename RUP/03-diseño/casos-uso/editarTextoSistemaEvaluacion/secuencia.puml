@@ -31,13 +31,16 @@ API -> API: autorizar_escritura_guia(guia, profesor_id, director_programa_id)
 alt Guia inexistente, o ni Profesor que imparte ni Director que dirige el Programa
     API --> Vista: 404 Not Found ("Guia no encontrada")
     Vista --> Profesor: presenta el error
+else curso cerrado, o Profesor con la guía EnRevision o Aprobada (congelada)
+    API --> Vista: 409 Conflict (motivo, no se persiste nada)
+    Vista --> Profesor: presenta el error
 else plantilla desconocida, porcentaje fuera de 1-100 o instrumento de más de 300 caracteres
     API --> Vista: 422 Unprocessable Entity (no se persiste nada)
     Vista --> Profesor: presenta el error
 else sin cambios respecto a lo guardado
     API --> Vista: 200 OK (GuiaResponse, guía sin tocar)
 else datos válidos y con cambios
-    API -> API: aplicar_regla_de_estado_por_escritura(guia)\nDirector: Aprobada -> Borrador / EnRevision -> Rechazada\nProfesor: Aprobada -> Borrador
+    API -> API: aplicar_regla_de_estado_por_escritura(guia)\nDirector: Aprobada -> Borrador / EnRevision -> Rechazada\nProfesor: sin transición (solo Borrador o Rechazada)
     API -> Guia: plantilla_evaluacion_elegida, instrumento_extraordinario,\nporcentaje_recuperable = datos
     API -> DB: INSERT INTO historial_cambios (campo = "plantilla_evaluacion", autor real)
     API -> GuiaRepo: actualizar(guia)

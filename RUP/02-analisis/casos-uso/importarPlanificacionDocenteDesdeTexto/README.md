@@ -11,7 +11,7 @@
 
 ## Propósito
 
-Traducción a clases de análisis del caso de uso [`importarPlanificacionDocenteDesdeTexto()`](/RUP/01-requisitos/03-detalle-casos-uso/importarPlanificacionDocenteDesdeTexto/README.md) (issue [#552](https://github.com/mmasias/pyCelda/issues/552)): el `Profesor` pega un texto con una `Sesion` por línea (`CODIGO - Descripción`) y la planificación docente de la `Guia` abierta se reemplaza por la parseada. Hermano de [`importarPlanificacionDocenteDeGuiaHermana()`](/RUP/02-analisis/casos-uso/importarPlanificacionDocenteDeGuiaHermana/README.md) con otro origen: no hay hermandad, ni guía origen, ni lectura cross-programa. Copia con **reemplazo total**: borra TODAS las `Sesion` de la guía destino y crea filas nuevas con `guiaId` = destino, `vinculada=False`, numeradas 1..N en persistencia en el orden de las líneas, sin tocar `guia.sesiones_minimas`. Real e inmediata -- un solo commit. Si la guía destino estaba `Aprobada`, se degrada a `Borrador` (`Guia.confirmar_guardado()`) y se registra UNA fila de `HistorialCambio` (`campo="planificacion_docente"`, `comentario="planificación docente importada desde texto pegado"`). El parseo es una función pura sin acceso a datos (`ParserPlanificacionTexto`): con separador completo, código reconocido -> `Sesion.tipo` mapeado + parte derecha como descripción, código no reconocido -> `CLASE_TEORICA` con la línea completa; sin separador completo pero código reconocido (fila de tipo correcto sin contenido) -> mismo tipo con descripción vacía, nunca se descarta por falta de contenido; líneas vacías ignoradas.
+Traducción a clases de análisis del caso de uso [`importarPlanificacionDocenteDesdeTexto()`](/RUP/01-requisitos/03-detalle-casos-uso/importarPlanificacionDocenteDesdeTexto/README.md) (issue [#552](https://github.com/mmasias/pyCelda/issues/552)): el `Profesor` pega un texto con una `Sesion` por línea (`CODIGO - Descripción`) y la planificación docente de la `Guia` abierta se reemplaza por la parseada. Hermano de [`importarPlanificacionDocenteDeGuiaHermana()`](/RUP/02-analisis/casos-uso/importarPlanificacionDocenteDeGuiaHermana/README.md) con otro origen: no hay hermandad, ni guía origen, ni lectura cross-programa. Copia con **reemplazo total**: borra TODAS las `Sesion` de la guía destino y crea filas nuevas con `guiaId` = destino, `vinculada=False`, numeradas 1..N en persistencia en el orden de las líneas, sin tocar `guia.sesiones_minimas`. Real e inmediata -- un solo commit. Solo sobre una guía destino en `Borrador` o `Rechazada` de un curso activo (en `EnRevision` o `Aprobada` está congelada para el `Profesor` y se rechaza; hasta el 2026-11-29, issue [#892](https://github.com/mmasias/pyCelda/issues/892), una destino `Aprobada` se degradaba a `Borrador`), sin cambio de estado; se registra UNA fila de `HistorialCambio` (`campo="planificacion_docente"`, `comentario="planificación docente importada desde texto pegado"`). El parseo es una función pura sin acceso a datos (`ParserPlanificacionTexto`): con separador completo, código reconocido -> `Sesion.tipo` mapeado + parte derecha como descripción, código no reconocido -> `CLASE_TEORICA` con la línea completa; sin separador completo pero código reconocido (fila de tipo correcto sin contenido) -> mismo tipo con descripción vacía, nunca se descarta por falta de contenido; líneas vacías ignoradas.
 
 <div align=center>
 
@@ -39,7 +39,7 @@ Traducción a clases de análisis del caso de uso [`importarPlanificacionDocente
 ### `ImportarPlanificacionDocenteDesdeTextoController`
 
 **Responsabilidades:**
-- `importarPlanificacionDocenteDesdeTexto(guiaDestinoId, texto)`: orquesta el reemplazo -- localiza la guía destino y comprueba que el `Profesor` la imparte (404 uniforme si no), parsea el texto, borra todas las `Sesion` del destino y crea las nuevas 1..N, degrada la guía si estaba `Aprobada` y registra una fila de `HistorialCambio`.
+- `importarPlanificacionDocenteDesdeTexto(guiaDestinoId, texto)`: orquesta el reemplazo -- localiza la guía destino y comprueba que el `Profesor` la imparte (404 uniforme si no) y que la guía admite su escritura (`Guia.motivoSoloLectura()`; `409` si está `EnRevision` o `Aprobada` o su curso está cerrado, issue [#892](https://github.com/mmasias/pyCelda/issues/892)), parsea el texto, borra todas las `Sesion` del destino, crea las nuevas 1..N y registra una fila de `HistorialCambio`.
 - real e inmediato: toda la operación persiste en un solo commit.
 
 **Colaboraciones:**
@@ -67,7 +67,8 @@ Traducción a clases de análisis del caso de uso [`importarPlanificacionDocente
 ### `Guia`
 
 **Responsabilidades:**
-- `confirmar_guardado()`: degrada `Aprobada -> Borrador` si la guía destino estaba aprobada -- mecanismo reutilizado de `guardarBorradorGuia()`.
+- `motivoSoloLectura(comoDirector=false)`: si la guía destino admite la escritura del `Profesor` -- solo en `Borrador` o `Rechazada` de un curso académico activo; en `EnRevision` o `Aprobada` (congelada) o con el curso cerrado, devuelve el motivo y la importación se rechaza (`409`) antes de tocar nada (issue [#892](https://github.com/mmasias/pyCelda/issues/892)).
+- `confirmar_guardado()`: actualiza la fecha de última modificación. No cambia el estado: como la guía destino solo puede estar en `Borrador` o `Rechazada`, ya no hay degradado `Aprobada -> Borrador` (hasta el 2026-11-29, #892, una destino `Aprobada` pasaba a `Borrador`).
 
 **Colaboraciones:**
 - **Entrada:** `ImportarPlanificacionDocenteDesdeTextoController`.
@@ -113,6 +114,6 @@ Traducción a clases de análisis del caso de uso [`importarPlanificacionDocente
 - [Especificación de Requisitos](/RUP/01-requisitos/03-detalle-casos-uso/importarPlanificacionDocenteDesdeTexto/especificacion.puml) y [wireframes](/RUP/01-requisitos/03-detalle-casos-uso/importarPlanificacionDocenteDesdeTexto/wireframes.puml).
 - [Diagrama de contexto de Profesor](/RUP/01-requisitos/01-actores-casos-uso/diagramaContextoProfesor.puml) -- `PLANIFICACION_DOCENTE_ABIERTO --> PLANIFICACION_DOCENTE_ABIERTO : importarPlanificacionDocenteDesdeTexto()`.
 - [Modelo del dominio](/RUP/00-modelo-del-dominio/modeloDominio.puml) -- `Guia *-- PlanificacionDocente *-- Sesion` (divergencia lateral con el `Sesion.guia_id` directo del código).
-- [`guardarBorradorGuia()`](../guardarBorradorGuia/README.md) -- mecanismo de degradado `Aprobada -> Borrador` compartido.
+- [`guardarBorradorGuia()`](../guardarBorradorGuia/README.md) -- `confirmar_guardado()` compartido; misma regla de guía congelada para el `Profesor`.
 - [`abrirPlanificacionDocente()`](../abrirPlanificacionDocente/README.md) -- pantalla de origen del botón y retorno tras importar.
 - [Issue #552](https://github.com/mmasias/pyCelda/issues/552) -- origen del caso de uso.

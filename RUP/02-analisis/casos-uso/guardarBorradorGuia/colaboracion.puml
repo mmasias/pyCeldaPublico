@@ -23,6 +23,8 @@ GuardarBorradorGuiaView --> GuiaController: <font size=8>guardarBorrador(guiaId,
 
 GuiaController --> GuiaRepository: <font size=8>obtener(guiaId) : Guia
 
+GuiaController --> Guia: <font size=8>motivoSoloLectura(comoDirector) [rechaza si curso cerrado; EnRevision o Aprobada para el Profesor]
+
 GuiaController --> Guia: <font size=8>sincronizarPonderaciones(idsPonderacionesFinal) : (aVincular, aDesvincular)
 GuiaController --> Guia: <font size=8>sincronizarReferencias(idsReferenciasFinal) : (aVincular, aDesvincular)
 GuiaController --> Guia: <font size=8>sincronizarSesiones(idsSesionesFinal) : (aVincular, aDesvincular)
@@ -41,6 +43,6 @@ GuiaController --> GuiaRepository: <font size=8>actualizar(guia)
 GuiaRepository -- Guia
 Guia *-- HistorialCambio
 
-GuardarBorradorGuiaView --> GuiaAbiertoSalida: <font size=8>guarda cambios (incluido el temario); si estaba Aprobada, pasa a Borrador
+GuardarBorradorGuiaView --> GuiaAbiertoSalida: <font size=8>guarda cambios (incluido el temario); solo si guarda el Director: Aprobada pasa a Borrador, EnRevision a Rechazada
 
 @enduml

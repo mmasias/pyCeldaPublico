@@ -41,7 +41,7 @@ state importarPlanificacionDocenteDeGuiaHermana as "importarPlanificacionDocente
 
 importarPlanificacionDocenteDeGuiaHermana -[#green]-> PLANIFICACION_DOCENTE_ABIERTO_SALIDA
 note on link
-reemplaza la planificación docente; si la guía estaba Aprobada, pasa a Borrador
+reemplaza la planificación docente
 end note
 
 importarPlanificacionDocenteDeGuiaHermana -[#red]-> PLANIFICACION_DOCENTE_ABIERTO_SALIDA

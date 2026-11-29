@@ -62,6 +62,8 @@ Reutilizado por `DirectorPrograma`, misma ficha (`DirectorPrograma --|> Profesor
 
 **Guía canónica**: `GII__IYA003` (Programación I, `sesiones_minimas` = 25) como destino, con la planificación docente vacía -- estado de arranque real de una guía recién creada.
 
+**Precondiciones de estado y curso activo** (issue [#892](https://github.com/mmasias/pyCelda/issues/892)): el `Profesor` solo puede hacerlo con la guía en `Borrador` o `Rechazada`; en `EnRevision` y `Aprobada` la guía está congelada para él y el sistema lo rechaza (`409`, con el motivo: "retírala de revisión para volver a editarla" o "pide al director del programa que revoque la aprobación"). En una guía de un curso académico cerrado nadie puede hacerlo (`409`). La pantalla no ofrece el control en esos casos (solo lectura, ver [`abrirGuia()`](../abrirGuia/README.md)).
+
 ## Notas de diseño y trazabilidad
 
 - Wireframe alineado con la pantalla construida (#857): la confirmación no es una pantalla aparte ("GENERAR PLANIFICACIÓN DOCENTE GENÉRICA" con un texto explicativo y "Crear 25 sesiones" / "Cancelar"), sino la propia pantalla vacía de [`abrirPlanificacionDocente()`](../abrirPlanificacionDocente/README.md) con el botón de la fila de la leyenda convertido en **Crear 25 sesiones genéricas (pulsa de nuevo para confirmar)** y **Cancelar** a su lado. La pantalla no explica en texto que las sesiones nacen como clase teórica y sin descripción; eso lo cuenta el manual.

@@ -40,7 +40,7 @@ state importarContenidoDeGuiaHermana as "importarContenidoDeGuiaHermana()" {
 
 importarContenidoDeGuiaHermana -[#green]-> GUIA_ABIERTO_SALIDA
 note on link
-reemplaza el contenido en el textarea; si la guía estaba Aprobada, pasa a Borrador
+reemplaza el contenido en el textarea
 end note
 
 importarContenidoDeGuiaHermana -[#red]-> GUIA_ABIERTO_SALIDA

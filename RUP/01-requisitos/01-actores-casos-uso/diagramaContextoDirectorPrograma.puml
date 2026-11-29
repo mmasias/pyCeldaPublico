@@ -273,6 +273,11 @@ GUIAS_DEL_PROGRAMA_ABIERTO --> GUIA_ABIERTO : abrirGuia()
 GUIA_ABIERTO --> GUIAS_DEL_PROGRAMA_ABIERTO : aprobarGuia()
 GUIA_ABIERTO --> GUIAS_DEL_PROGRAMA_ABIERTO : rechazarGuia()
 GUIA_ABIERTO --> GUIAS_DEL_PROGRAMA_ABIERTO : escalarGuiaAAprobada()
+' aprobarGuia()/escalarGuiaAAprobada() con incumplimientos pasan por una confirmacion
+' dentro del caso de uso (issue #892); cancelar, o el rechazo por items sin guardar,
+' dejan la guia abierta
+GUIA_ABIERTO --> GUIA_ABIERTO : aprobarGuia()
+GUIA_ABIERTO --> GUIA_ABIERTO : escalarGuiaAAprobada()
 
 ' revocarAprobacionGuia(): cuarta decision de la misma familia que aprobar/rechazar/
 ' escalar -- mismo patron, abre la guia antes de decidir, no self-loop de listado

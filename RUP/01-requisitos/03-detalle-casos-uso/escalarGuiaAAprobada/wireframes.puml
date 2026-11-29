@@ -24,3 +24,45 @@
     ...
 }
 @endsalt
+
+@startsalt escalarGuiaAAprobada-wireframe-confirmacion
+{
+    {+ Vista de Dirección · GII }
+    ====
+    {<b>Escalar a aprobada -- Programación I</b> | [Cancelar]}
+    <b>Programa:</b> GII -- Grado en Ingeniería Informática
+    <b>Estado actual:</b> [ Borrador ]
+    ⚠️ La guía no cumple las condiciones que se piden al profesor para enviarla a revisión:
+    · Falta asignar 5% en Prácticas (Evaluación continua) (mínimo 30%, asignado 25%)
+    · Planificación docente incompleta: 18 de 25 sesiones
+    Si confirmas, la guía quedará aprobada igualmente y el historial registrará que se aprobó con estos incumplimientos.
+    ====
+    {[<b>⏫ Confirmar escalado</b>] | [Cancelar]}
+}
+@endsalt
+
+@startsalt escalarGuiaAAprobada-wireframe-bloqueada
+{
+    {+ Vista de Dirección · GII }
+    ====
+    {<b>Escalar a aprobada -- Programación I</b> | [Volver a la <b>guía</b>]}
+    <b>Programa:</b> GII -- Grado en Ingeniería Informática
+    <color:red>⛔ No se puede escalar</color>
+    <b>Estado actual:</b> [ Borrador ]
+    La guía tiene ítems sin guardar: guárdalos como corrección o pide al profesor que los resuelva
+}
+@endsalt
+
+@startsalt escalarGuiaAAprobada-wireframe-confirmada
+{
+    {+ Vista de Dirección · GII }
+    ====
+    {<b>Escalar a aprobada -- Programación I</b>}
+    <b>Programa:</b> GII -- Grado en Ingeniería Informática
+    <color:green><b>✓ GUÍA ESCALADA A APROBADA</b></color>
+    <b>Estado anterior:</b> [ Borrador ]
+    <b>Estado actual:</b> [ Aprobada ]
+    <b>Comentario registrado:</b> "Escalada a aprobada con incumplimientos"
+    [Volver a las <b>guías</b>]
+}
+@endsalt

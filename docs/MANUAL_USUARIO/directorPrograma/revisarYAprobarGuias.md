@@ -49,7 +49,7 @@ A continuación, la **barra de trabajo**, con el mismo fondo que la franja de pe
 - **Aprobada**: [**↩️ Revocar aprobación**](revisarYAprobarGuias.md#revocar-una-aprobación).
 - En cualquier estado, para ver el documento: [**👁️ Previsualizar**](../profesor/enviarPrevisualizarYDescargar.md#previsualizar-el-documento-oficial), o [**⬇️ Descargar PDF**](../profesor/enviarPrevisualizarYDescargar.md#descargar-el-pdf) si la guía está aprobada. La planificación docente se descarga aparte, con [**⬇️ Descargar planificación**](../profesor/planificacionDocenteYCronograma.md#descargar-la-planificación) en su sección.
 
-Justo debajo de la barra, el **Resumen de completitud**, con el rótulo a la izquierda y un criterio por línea a su derecha: si hay ítems sin guardar, si las ponderaciones de evaluación están completas y cuántas sesiones tiene la planificación docente frente al mínimo vigente de la asignatura (también en una guía ya aprobada, si el mínimo ha cambiado después) y si la convocatoria extraordinaria está concretada. Lo que falla aparece en rojo. Es informativo: no impide aprobar.
+Justo debajo de la barra, el **Resumen de completitud**, con el rótulo a la izquierda y un criterio por línea a su derecha: si hay ítems sin guardar, si las ponderaciones de evaluación están completas y cuántas sesiones tiene la planificación docente frente al mínimo vigente de la asignatura (también en una guía ya aprobada, si el mínimo ha cambiado después) y si la convocatoria extraordinaria está concretada. Lo que falla aparece en rojo. Los ítems sin guardar sí impiden aprobar y escalar (ver [Aprobar](#aprobar)); el resto de criterios no lo impide, pero se avisa antes (ver [Aprobar con incumplimientos](#aprobar-con-incumplimientos)).
 
 Después, si hay algo que guardar, el recuadro de la corrección excepcional (ver más abajo), y el contenido de la guía: temario, evaluación, bibliografía, planificación docente e información adicional. Editarlos es tarea del profesorado, salvo esa corrección excepcional.
 
@@ -65,7 +65,22 @@ Tras **✅ Aprobar** o **⏫ Escalar a aprobada**, la guía sigue abierta y, sob
 
 </div>
 
-Pulsar **✅ Aprobar** en una guía **En revisión**. La guía pasa a **Aprobada** sin necesidad de comentario -- el documento oficial queda disponible para descargar en PDF.
+Pulsar **✅ Aprobar** en una guía **En revisión**. La guía pasa a **Aprobada** sin necesidad de comentario -- el documento oficial queda disponible para descargar en PDF. Desde ese momento el profesorado ya no puede editarla: si necesita corregir algo, se lo pedirá al director, que puede [revocar la aprobación](#revocar-una-aprobación).
+
+Si la guía tiene ítems sin guardar (instrumentos, referencias o sesiones creados y no confirmados), no se puede aprobar ni escalar: aparece en rojo "La guía tiene ítems sin guardar: guárdalos como corrección o pide al profesor que los resuelva". Hay que guardarlos como [corrección excepcional](#corregir-el-contenido-excepcional) o pedir al profesorado que los resuelva.
+
+### Aprobar con incumplimientos
+
+<div align=center>
+
+|![](/images/RUP/01-requisitos/03-detalle-casos-uso/aprobarGuia/wireframe-confirmacion.svg)
+|:-:
+
+</div>
+
+Si la guía no cumple alguna de las condiciones que se exigen al profesorado para enviarla a revisión (evaluación completa, mínimo de sesiones, convocatoria extraordinaria concretada), **✅ Aprobar** y **⏫ Escalar a aprobada** no actúan en el acto: llevan a una pantalla de confirmación que lista lo que falta. **✅ Confirmar aprobación** (o **⏫ Confirmar escalado**) aprueba la guía igualmente y muestra el mismo resultado que la decisión directa: estado anterior, estado actual, comentario registrado ("Aprobada con incumplimientos") y **Volver a las guías**. El historial de la guía registra que se aprobó con esos incumplimientos, resumidos ("aprobada con incumplimientos: falta 5 % en SE1; faltan 7 sesiones del mínimo"). **Cancelar** vuelve a la guía sin cambiar nada. Si la guía cumple todas las condiciones, no hay confirmación: la decisión es directa, como hasta ahora.
+
+Si la guía tiene ítems sin guardar, no se puede aprobar ni escalar: al pulsar el botón aparece el error "La guía tiene ítems sin guardar: guárdalos como corrección o pide al profesor que los resuelva", y la pantalla de confirmación, si se llega a ella, explica el motivo sin botón de confirmar (lo mismo si el curso está cerrado o la guía ya cambió de estado).
 
 ## Rechazar
 
@@ -89,7 +104,7 @@ Pulsar **❌ Rechazar** en una guía **En revisión**. Aparece un formulario con
 
 </div>
 
-Pulsar **⏫ Escalar a aprobada** en una guía **Borrador** o **Rechazada** que ya se considera lista sin pasar primero por **En revisión**. La guía pasa directamente a **Aprobada**.
+Pulsar **⏫ Escalar a aprobada** en una guía **Borrador** o **Rechazada** que ya se considera lista sin pasar primero por **En revisión**. La guía pasa directamente a **Aprobada**. Los ítems sin guardar lo impiden y los incumplimientos se avisan antes, igual que al [aprobar](#aprobar-con-incumplimientos).
 
 ## Revocar una aprobación
 
@@ -101,7 +116,27 @@ Pulsar **⏫ Escalar a aprobada** en una guía **Borrador** o **Rechazada** que 
 
 </div>
 
-Pulsar **↩️ Revocar aprobación** en una guía **Aprobada** que necesita corregirse. Aparece un formulario con un campo de **Comentario** (opcional); al confirmar, la guía vuelve a **Borrador** y el comentario queda visible para el profesorado, igual que un rechazo.
+Pulsar **↩️ Revocar aprobación** en una guía **Aprobada** que necesita corregirse. Aparece un formulario con un campo de **Comentario** (opcional); al confirmar, la guía vuelve a **Borrador** y el comentario queda visible para el profesorado, igual que un rechazo. Es la forma de reabrir una guía aprobada cuando el profesorado detecta un error: mientras está aprobada, el profesorado no puede editarla. Tras revocar, la guía deja de tener PDF oficial hasta que se vuelva a aprobar.
+
+## Guías de cursos cerrados
+
+Las guías de un curso académico ya cerrado son de solo lectura para todos: al abrirlas aparece el aviso "🔒 Esta guía es de un curso académico cerrado: solo se puede consultar." y no hay botones de decisión (aprobar, rechazar, escalar, revocar) ni de corrección. Se pueden consultar, previsualizar y, si están aprobadas, descargar en PDF.
+
+## Guías de asignaturas que imparte el director
+
+<div align=center>
+
+|![](/images/RUP/01-requisitos/03-detalle-casos-uso/abrirGuia/wireframe-revision-imparte.svg)
+|:-:
+
+</div>
+
+Si el director también imparte la asignatura (la imparte o es su responsable), en esa guía cuenta como profesor desde cualquier vista: nunca la corrige como director. En la vista de Dirección, con la guía **En revisión** o **Aprobada**, la guía sale en solo lectura: sin cuadro de texto editable, sin **💾 Guardar borrador** y sin los botones **🔧 Gestionar** de evaluación, bibliografía y planificación docente. Sí tiene los botones de decisión. El aviso sobre ellos dice qué hacer para poder editarla:
+
+- **En revisión**: "🔒 Impartes esta asignatura: para editarla, recházala". Tras [**❌ Rechazar**](#rechazar), la guía queda **Rechazada** y la edita como profesor, desde su **Inicio**.
+- **Aprobada**: "🔒 Impartes esta asignatura: para editarla, revoca la aprobación". Tras [**↩️ Revocar aprobación**](#revocar-una-aprobación), la guía vuelve a **Borrador** y la edita como profesor.
+
+En **Borrador** o **Rechazada** la edita como cualquier profesor, sin cambio de estado. Desde su **Inicio**, como profesor, ve la guía igual que el resto del profesorado (ver [Redactar la guía](../profesor/redactarLaGuia.md)).
 
 ## Corregir el contenido (excepcional)
 
@@ -150,7 +185,7 @@ Si se ha cambiado el temario sin guardar, salir de la guía por la franja del pr
 
 Desde [**🔧 Gestionar evaluación**](../profesor/ponderacionesDeEvaluacion.md#qué-muestra), [**🔧 Gestionar bibliografía**](../profesor/referenciasBibliograficas.md#qué-muestra) y [**🔧 Gestionar planificación docente**](../profesor/planificacionDocenteYCronograma.md#qué-muestra), el director usa las mismas pantallas que el profesorado (ver el [manual de Profesor](../profesor/README.md)), con la franja del programa y el título en forma de miga: **📄 Guías › asignatura › Evaluación** (o Bibliografía, o Planificación docente). La primera imagen es la de evaluación tal como la ve el director, con la sección "Texto de convocatorias" al final. Las de bibliografía y planificación docente muestran la vista del profesor (etiqueta "Vista de Docente", cabecera "Guía docente"): el director las ve con la cabecera del programa, la franja de pestañas y la miga **📄 Guías › asignatura › ...**, y sin los botones de arranque del profesor (**📥 Importar de asignatura hermana**, [**📥 Importar desde texto**](../profesor/planificacionDocenteYCronograma.md#importar-desde-texto) y [**Crear N sesiones genéricas**](../profesor/planificacionDocenteYCronograma.md#arrancar-la-planificación-de-golpe)), salvo que también tenga asignada la asignatura. Pulsar [**📄 Guías**](revisarYAprobarGuias.md#qué-muestra) vuelve a la lista y pulsar la asignatura vuelve a la guía; un nombre largo aparece recortado y se ve completo al pasar el ratón. Desde ellas puede crear, editar y eliminar instrumentos de evaluación, referencias y sesiones, y duplicar sesiones.
 
-A diferencia del temario, aquí el estado cambia en el momento, sin esperar a [**💾 Guardar borrador**](revisarYAprobarGuias.md#corregir-el-contenido-excepcional): crear un elemento o editar uno que ya forma parte de la guía devuelve a **Borrador** una guía **Aprobada** y pasa a **Rechazada** una **En revisión**. Lo creado queda como **Vinculada: No** hasta pulsar **💾 Guardar borrador** en el recuadro de la guía, y lo eliminado no se hace definitivo hasta entonces. Un aviso en ámbar bajo el título, y en los formularios de editar, recuerda la consecuencia: "⚠️ Esta guía está en revisión: si guardas un cambio como corrección del director, quedará rechazada." (o, si está aprobada, que volverá a borrador). Si el director también imparte esa asignatura, sus cambios cuentan como del profesor: una guía en revisión no se rechaza y ese aviso no aparece.
+A diferencia del temario, aquí el estado cambia en el momento, sin esperar a [**💾 Guardar borrador**](revisarYAprobarGuias.md#corregir-el-contenido-excepcional): crear un elemento o editar uno que ya forma parte de la guía devuelve a **Borrador** una guía **Aprobada** y pasa a **Rechazada** una **En revisión**. Lo creado queda como **Vinculada: No** hasta pulsar **💾 Guardar borrador** en el recuadro de la guía, y lo eliminado no se hace definitivo hasta entonces. Un aviso en ámbar bajo el título, y en los formularios de editar, recuerda la consecuencia: "⚠️ Esta guía está en revisión: si guardas un cambio como corrección del director, quedará rechazada." (o, si está aprobada, que volverá a borrador). Si el director también imparte esa asignatura, no hay corrección excepcional: cuenta como profesor de esa guía (ver [Guías de asignaturas que imparte el director](#guías-de-asignaturas-que-imparte-el-director)).
 
 El **texto de convocatorias** (apartado 5 de la guía) también es editable como corrección excepcional: desde **🔧 Gestionar evaluación** (la pantalla mantiene la franja del programa y su título es **📄 Guías › asignatura › Evaluación**; pulsar la asignatura vuelve a la guía), en la sección "Texto de convocatorias", eligiendo la plantilla y completando el instrumento y el porcentaje de la convocatoria extraordinaria, con [**💾 Guardar texto de convocatorias**](../profesor/ponderacionesDeEvaluacion.md#texto-de-convocatorias). El texto en sí no se edita. Aplica las mismas consecuencias sobre el estado y el mismo registro en el historial que el resto de ediciones.
 

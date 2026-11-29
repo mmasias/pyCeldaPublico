@@ -25,13 +25,15 @@ ImportarPlanificacionDocenteDesdeTextoView --> ImportarPlanificacionDocenteDesde
 
 ImportarPlanificacionDocenteDesdeTextoController --> GuiaRepository: <font size=8>obtener(guiaDestinoId) : Guia
 
+ImportarPlanificacionDocenteDesdeTextoController --> Guia: <font size=8>motivoSoloLectura(comoDirector=false) [409 si EnRevision, Aprobada o curso cerrado]
+
 ImportarPlanificacionDocenteDesdeTextoController --> AsignaturaProgramaRepository: <font size=8>estaAsignado(asignaturaProgramaId, profesorId) : boolean
 
 ImportarPlanificacionDocenteDesdeTextoController --> ParserPlanificacionTexto: <font size=8>parsear(texto) : lista de (tipo, descripcion)
 
 ImportarPlanificacionDocenteDesdeTextoController --> SesionRepository: <font size=8>reemplazarDesde(guiaDestino, sesiones) [borra todas; vinculada=False; renumera 1..N]
 
-ImportarPlanificacionDocenteDesdeTextoController --> Guia: <font size=8>confirmarGuardado() [Aprobada -> Borrador]
+ImportarPlanificacionDocenteDesdeTextoController --> Guia: <font size=8>confirmarGuardado() [fecha de última modificación; sin cambio de estado]
 
 ImportarPlanificacionDocenteDesdeTextoController --> HistorialCambio: <font size=8>registrar(campo="planificacion_docente", ...) [texto pegado]
 

@@ -34,7 +34,7 @@ Desde la guía, pulsar [**🔧 Gestionar planificación docente**](planificacion
 
 Una tabla numerada con cada sesión: **#**, **Tipo** y **Descripción**. El tipo se elige en un desplegable y la descripción se escribe en la propia fila (Mayúsculas+Enter añade una línea; Enter termina); cada fila lleva a la derecha [**📑 Duplicar**](planificacionDocenteYCronograma.md#duplicar-una-sesión) y la papelera [**🗑️**](planificacionDocenteYCronograma.md#editar-o-eliminar-una-sesión) (Eliminar). Las filas se colorean según el tipo de clase (teórica, práctica o teórico/práctica) para identificarlas de un vistazo; hay una leyenda encima de la tabla. Debajo, el total de sesiones guardadas ("29 sesiones"); con la guía en borrador o rechazada y sin llegar al mínimo, el mínimo entre paréntesis y en rojo. Si hay sesiones en pantalla que aún no cuentan (creadas o eliminadas sin pulsar [**💾 Guardar borrador**](redactarLaGuia.md#editar-y-guardar-el-temario) en la guía), aparecen las dos cifras, por ejemplo **En pantalla: 30 sesiones · Guardado: 25 sesiones**, con un aviso en ámbar: para enviar la guía cuenta la de **Guardado**.
 
-Si la guía está **Aprobada**, bajo la miga aparece un aviso en ámbar: guardar un cambio la devolverá a borrador.
+Si la guía está **En revisión** o **Aprobada**, o es de un curso cerrado, la pantalla sale en solo lectura: bajo la miga aparece un aviso que explica por qué, y no se pueden añadir, editar, duplicar ni eliminar sesiones, ni generarlas o importarlas (ver [Guía en solo lectura](redactarLaGuia.md#guía-en-solo-lectura)). La descarga de la planificación sigue disponible.
 
 ## Descargar la planificación
 
@@ -86,7 +86,7 @@ La descripción de cada sesión admite un máximo de **500 caracteres**. Si se s
 
 </div>
 
-Cambiar el tipo o la descripción directamente en la fila de la tabla guarda el cambio al pasar a otro campo, igual que al crear una sesión. Si la sesión ya formaba parte de la guía y la guía estaba **Aprobada**, la guía vuelve a **Borrador**; lo mismo ocurre al [**📑 Duplicar**](planificacionDocenteYCronograma.md#duplicar-una-sesión) una sesión que tenga otras detrás, porque se renumeran. Salir de una celda sin haber cambiado nada no cuenta como cambio. Pulsar la papelera **🗑️** (Eliminar) dos veces seguidas (la segunda, cuando dice "pulsa de nuevo para confirmar") para quitar la sesión de la vista -- el borrado no se hace definitivo hasta guardar el borrador de la guía, igual que con los instrumentos de evaluación y la bibliografía.
+Cambiar el tipo o la descripción directamente en la fila de la tabla guarda el cambio al pasar a otro campo, igual que al crear una sesión. Salir de una celda sin haber cambiado nada no cuenta como cambio. Pulsar la papelera **🗑️** (Eliminar) dos veces seguidas (la segunda, cuando dice "pulsa de nuevo para confirmar") para quitar la sesión de la vista -- el borrado no se hace definitivo hasta guardar el borrador de la guía, igual que con los instrumentos de evaluación y la bibliografía.
 
 Si un guardado falla (por ejemplo, por un corte de red), aparece un mensaje de error con el botón **Reintentar**; lo escrito no se pierde.
 
@@ -173,7 +173,7 @@ Reglas de lectura del texto -- ninguna línea se rechaza por su código ni por e
 - Una línea cuyo código no se reconoce se importa como clase teórica, con la línea completa como descripción.
 - Una línea con un código reconocido pero sin contenido (`CTP -`, `CTP-` o `CTP` sola) se importa con ese tipo y la descripción vacía.
 
-La pantalla avisa de que la importación reemplaza por completo la planificación actual de la guía, incluida cualquier sesión añadida a mano, e indica cuántas sesiones se sustituyen; las sesiones importadas se renumeran de 1 en adelante. Una línea cuya descripción supera los 500 caracteres sí rechaza la importación entera: aparece "Línea N: la descripción supera el límite de 500 caracteres" (N cuenta también las líneas vacías del texto pegado), no se borra nada y no se recorta en silencio. Lo mismo ocurre al importar de una asignatura hermana si alguna sesión de origen supera el límite ("Sesión N: ..."). Si el texto está vacío, la planificación queda vacía y la pantalla lo advierte. Como en la importación de una hermana, el cambio es inmediato -- no hace falta guardar el borrador después -- y el mínimo de sesiones exigido para la asignatura no se modifica. Si la guía estaba **Aprobada**, pasa a **Borrador**.
+La pantalla avisa de que la importación reemplaza por completo la planificación actual de la guía, incluida cualquier sesión añadida a mano, e indica cuántas sesiones se sustituyen; las sesiones importadas se renumeran de 1 en adelante. Una línea cuya descripción supera los 500 caracteres sí rechaza la importación entera: aparece "Línea N: la descripción supera el límite de 500 caracteres" (N cuenta también las líneas vacías del texto pegado), no se borra nada y no se recorta en silencio. Lo mismo ocurre al importar de una asignatura hermana si alguna sesión de origen supera el límite ("Sesión N: ..."). Si el texto está vacío, la planificación queda vacía y la pantalla lo advierte. Como en la importación de una hermana, el cambio es inmediato -- no hace falta guardar el borrador después -- y el mínimo de sesiones exigido para la asignatura no se modifica.
 
 ## Volver
 

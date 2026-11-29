@@ -50,7 +50,7 @@
 
 **Reemplazo total y atómico, un solo commit** -- mismo criterio que bibliografía/planificación docente: sustituye por completo el contenido, no fusiona. Una única fila de `HistorialCambio` (`campo="contenido"` -- campo **ya existente**, compartido con la edición manual vía [`guardarBorradorGuia()`](../guardarBorradorGuia/README.md), no suma etiqueta nueva a la Auditoría), con el origen identificado en el comentario. El temario es texto largo y `HistorialCambio.valor_*` es corto (`String(50)`) -- se guarda un resumen con los espacios colapsados y truncado a 47 caracteres + "...", el detalle completo del cambio vive en `Guia.contenido`, no en la auditoría.
 
-**Guía destino `Aprobada`**: se permite importar y la `Guia` se degrada a `Borrador` -- mismo mecanismo (`Guia.confirmar_guardado()`) que [`guardarBorradorGuia()`](../guardarBorradorGuia/README.md).
+**Estado de la guía destino**: solo se importa sobre una `Guia` en `Borrador` o `Rechazada` de un curso académico activo, y la importación no le cambia el estado. Con la destino en `EnRevision` o `Aprobada` se rechaza (`409`) sin tocar nada (ver las precondiciones de estado más abajo), igual que [`guardarBorradorGuia()`](../guardarBorradorGuia/README.md) para el `Profesor`. Hasta el 2026-11-29 (issue [#892](https://github.com/mmasias/pyCelda/issues/892)) se permitía importar sobre una destino `Aprobada`, que se degradaba a `Borrador`.
 
 **UI deliberadamente ligera** -- "algo ligero y rápido: botón y a tomar por saco" (Manuel, sesión previa a #423): control inline en [`abrirGuia()`](../abrirGuia/README.md) (`AbrirGuia.tsx`), select + botón tras el textarea de Contenido, sin pantalla ni ruta propia. Sin recuento de referencias en la opción del desplegable (a diferencia de bibliografía, que sí lo muestra) -- programa/código/nombre de la asignatura hermana y, desde el issue #740, el estado de la guía origen con su fecha ("aprobada el dd/mm/aaaa" o "en revisión desde dd/mm/aaaa"), igual que en los casos gemelos. Sin previsualización del contenido antes de importar, aviso genérico tras seleccionar origen ("esto reemplazará el contenido actual, incluidos cambios sin guardar"), no un recuento como en bibliografía.
 
@@ -61,6 +61,8 @@
 **Se suma retroactivamente a L7** (`Guia`, apertura/borrador): `contenido` es atributo propio de `Guia` desde el cierre original de esa capa -- mismo tipo de hueco que [`consultarHistorialCambios()`](../consultarHistorialCambios/README.md) destapó en L8.
 
 **Documentado con retraso** (desplegado el 2026-09-15, ficha escrita el 2026-09-18): quedó fuera del dashboard de seguimiento al construirse en la misma sesión que el cierre de #392..#408, sin checkpoint de prosa RUP aparte -- hallado al auditar el catálogo real de producción durante el cierre de #423/#425.
+
+**Precondiciones de estado y curso activo** (issue [#892](https://github.com/mmasias/pyCelda/issues/892)): el `Profesor` solo puede hacerlo con la guía en `Borrador` o `Rechazada`; en `EnRevision` y `Aprobada` la guía está congelada para él y el sistema lo rechaza (`409`, con el motivo: "retírala de revisión para volver a editarla" o "pide al director del programa que revoque la aprobación"). En una guía de un curso académico cerrado nadie puede hacerlo (`409`). La pantalla no ofrece el control en esos casos (solo lectura, ver [`abrirGuia()`](../abrirGuia/README.md)).
 
 ## Notas de diseño y trazabilidad
 
@@ -75,7 +77,7 @@
 - [Diagrama de contexto de Profesor](/RUP/01-requisitos/01-actores-casos-uso/diagramaContextoProfesor.puml) -- `GUIA_ABIERTO --> GUIA_ABIERTO : importarContenidoDeGuiaHermana()`
 - [actoresCasosUsoProfesor.puml](/RUP/01-requisitos/01-actores-casos-uso/actoresCasosUsoProfesor.puml) -- package Edicion, `importarContenidoDeGuiaHermana -- Profesor`
 - [`importarBibliografiaDeGuiaHermana()`](../importarBibliografiaDeGuiaHermana/README.md) / [`importarPlanificacionDocenteDeGuiaHermana()`](../importarPlanificacionDocenteDeGuiaHermana/README.md) -- casos de uso gemelos, misma infraestructura del issue #184
-- [`guardarBorradorGuia()`](../guardarBorradorGuia/README.md) -- `Guia.actualizar_contenido()`/mecanismo de degradado `Aprobada -> Borrador` compartidos
+- [`guardarBorradorGuia()`](../guardarBorradorGuia/README.md) -- `Guia.actualizar_contenido()` compartido y misma regla de guía congelada para el `Profesor`
 - [Issue #184](https://github.com/mmasias/pyCelda/issues/184) -- diseño original de la familia de importación entre hermanas
 - [Issue #740](https://github.com/mmasias/pyCelda/issues/740) -- orígenes importables: `Aprobada`, o `EnRevision` que quien importa también imparte (2026-10-09)
 - [Issue #409](https://github.com/mmasias/pyCelda/issues/409) -- diseño de este caso de uso; [PR #410](https://github.com/mmasias/pyCelda/pull/410) -- construcción, desplegado en producción (`9732bb2`)

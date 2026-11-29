@@ -66,7 +66,8 @@ def listar_sistemas_evaluacion_de_guia(
         raise HTTPException(status_code=404, detail="Guia no encontrada")
 
     autorizar_escritura_guia(
-        db, guia, profesor_id, director_programa_id, "Guia no encontrada"
+        db, guia, profesor_id, director_programa_id, "Guia no encontrada",
+        escritura=False,
     )
 
     asignatura_repo = AsignaturaProgramaRepository(db)
@@ -118,6 +119,25 @@ def crear_ponderacion_evaluacion(
 
     if como_director:
         aplicar_transicion_por_correccion_del_director(db, guia, director_programa_id)
+    # Issue #892, punto 7: el alta deja fila de historial, como la de sesiones
+    # (se confirma con el commit de crear()). #896, punto 3: el recuento es el
+    # mismo que el del borrador (solo vinculadas); el alta nace pendiente, así
+    # que no lo mueve, y el comentario lo dice.
+    autor_tipo, autor_id = autor_de(como_director, director_programa_id, profesor_id)
+    vinculadas = len([x for x in guia.ponderaciones if x.vinculada])
+    db.add(
+        HistorialCambio.registrar(
+            guia_id=guia_id,
+            autor_tipo=autor_tipo,
+            autor_id=autor_id,
+            campo="ponderaciones_evaluacion",
+            valor_anterior=f"{vinculadas} ponderaciones",
+            valor_nuevo=f"{vinculadas} ponderaciones",
+            comentario=_resumen_contenido(
+                f"instrumento pendiente añadido: {datos.descripcion} ({float(datos.ponderacion):g}%)"
+            ),
+        )
+    )
     return ponderacion_repo.crear(
         guia_id, datos.sistema_evaluacion_id, datos.descripcion, datos.ponderacion
     )
@@ -141,7 +161,8 @@ def obtener_ponderacion_evaluacion(
 
     guia = ponderacion.guia
     autorizar_escritura_guia(
-        db, guia, profesor_id, director_programa_id, "PonderacionEvaluacion no encontrada"
+        db, guia, profesor_id, director_programa_id, "PonderacionEvaluacion no encontrada",
+        escritura=False,
     )
     return ponderacion
 
@@ -253,7 +274,8 @@ def listar_ponderaciones_evaluacion(
         raise HTTPException(status_code=404, detail="Guia no encontrada")
 
     autorizar_escritura_guia(
-        db, guia, profesor_id, director_programa_id, "Guia no encontrada"
+        db, guia, profesor_id, director_programa_id, "Guia no encontrada",
+        escritura=False,
     )
 
     return ponderacion_repo.listar_vinculadas_de(

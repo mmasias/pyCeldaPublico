@@ -47,6 +47,8 @@ Confirmación con advertencia condicional, no bloqueo: si el `Profesor` que se d
 
 **Regla "al menos uno imparte" (issue [#824](https://github.com/mmasias/pyCelda/issues/824))**: quedarse sin profesorado sigue siendo válido (con la advertencia de siempre), pero no quedarse solo con responsables que no la imparten. Si el `Profesor` que se desasigna es el único que imparte y quedan otros asignados, el sistema rechaza la desasignación **antes de pedir confirmación** (mismo criterio que el `<<choice>>` al inicio de `eliminarX()`: no se pregunta "¿seguro?" para bloquear después): antes hay que marcar a otro como "Imparte" ([`cambiarRolesProfesorAsignaturaPrograma()`](/RUP/01-requisitos/03-detalle-casos-uso/cambiarRolesProfesorAsignaturaPrograma/README.md)) o desasignar a los responsables. La confirmación nombra el papel: "deja de impartir" si la imparte (los wireframes normal y advertencia), "deja de estar asignado/a" si solo es responsable (misma pantalla, solo cambia ese texto).
 
+**Guías de cursos cerrados** (issue [#892](https://github.com/mmasias/pyCelda/issues/892), punto 4): el efecto sobre la `Guia` (vuelta a `EnRevision` o actualización de su copia del profesorado) solo alcanza a la guía del curso académico activo; las de cursos cerrados, de solo lectura para todos, no se tocan.
+
 ## Notas de diseño y trazabilidad
 
 - Regla "al menos uno imparte": `409` en el `DELETE` (issue [#824](https://github.com/mmasias/pyCelda/issues/824), implementación en [#825](https://github.com/mmasias/pyCelda/issues/825)). Matiza "tampoco hay invariante de mínimo" de la descripción: sigue sin haber mínimo de profesorado, pero sí de quien imparte cuando hay profesorado.

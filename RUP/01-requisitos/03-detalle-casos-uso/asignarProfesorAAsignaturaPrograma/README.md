@@ -46,6 +46,8 @@
 
 **Papel del `Profesor`**: al asignarlo, el `Admin` marca si es **responsable** de la `AsignaturaPrograma`, si la **imparte** o ambas cosas (por defecto, "Imparte" marcado y "Responsable" sin marcar: los responsables se marcan a propósito). Al menos una. Una `AsignaturaPrograma` con profesorado tiene siempre al menos un `Profesor` que la imparte: la asignación que la dejaría solo con responsables se rechaza. El papel se cambia después con [`cambiarRolesProfesorAsignaturaPrograma()`](/RUP/01-requisitos/03-detalle-casos-uso/cambiarRolesProfesorAsignaturaPrograma/README.md).
 
+**Guías de cursos cerrados** (issue [#892](https://github.com/mmasias/pyCelda/issues/892), punto 4): el efecto sobre la `Guia` (vuelta a `EnRevision` o actualización de su copia del profesorado) solo alcanza a la guía del curso académico activo; las de cursos cerrados, de solo lectura para todos, no se tocan.
+
 ## Notas de diseño y trazabilidad
 
 - Papel del profesorado (issue [#824](https://github.com/mmasias/pyCelda/issues/824), implementación en [#825](https://github.com/mmasias/pyCelda/issues/825)): `POST` acepta `imparte` y `es_responsable` (por defecto `imparte=true`, `es_responsable=false` desde [#829](https://github.com/mmasias/pyCelda/issues/829); antes, ambos `true`); `422` si los dos son `false`; `409` si nadie impartiría. Asignar a quien ya está asignado sigue siendo no-op aunque traiga otras marcas: cambiarlas es `cambiarRolesProfesorAsignaturaPrograma()`. Esto deja sin efecto la frase "sin atributo propio en la relación" del cierre de la discussion #33, y "no hay ninguna exclusión que validar" de la descripción: ahora sí la hay, la regla "al menos uno imparte".

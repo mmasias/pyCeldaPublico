@@ -25,6 +25,9 @@ deactivate DB
 GuiaRepo --> API: Guia
 deactivate GuiaRepo
 
+API -> Guia: motivo_solo_lectura(como_director)
+note right of Guia: 409 si el curso está cerrado o, para el Profesor,\nsi la guía está EnRevision o Aprobada (congelada)
+
 opt escribe el DirectorPrograma (corrección excepcional)
   note right of API: autorizar_escritura_guia() reconoce al DirectorPrograma que dirige el Programa\nde la Guia (404 si no lo dirige; si el Profesor imparte la asignatura, gana la rama Profesor)
   API -> API: aplicar_transicion_por_correccion_del_director(guia)\nAprobada -> Borrador / EnRevision -> Rechazada
@@ -82,7 +85,7 @@ end
 
 API -> Guia: confirmar_guardado()
 activate Guia
-note right of Guia: actualiza fechaUltimaModificacion;\nsi estado era Aprobada, aplica Aprobada -> Borrador
+note right of Guia: actualiza fechaUltimaModificacion;\nno cambia el estado (la transición del Director va antes;\nel Profesor solo llega aquí con la guía en Borrador o Rechazada)
 deactivate Guia
 
 API -> GuiaRepo: actualizar(guia)

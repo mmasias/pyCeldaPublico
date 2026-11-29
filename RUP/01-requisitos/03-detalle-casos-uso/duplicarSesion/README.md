@@ -42,6 +42,8 @@ Copia `tipo` y `descripcion` de la `Sesion` origen, la inserta con `numero` = or
 
 **Hueco de documentación hallado en la auditoría del issue [#605](https://github.com/mmasias/pyCelda/issues/605)**: endpoint y botón `📑 Duplicar` de `PlanificacionDocente` ya existían sin reflejo en el diagrama de contexto ni en el catálogo. Se documenta lo construido, sin cambiar comportamiento.
 
+**Precondiciones de estado y curso activo** (issue [#892](https://github.com/mmasias/pyCelda/issues/892)): el `Profesor` solo puede hacerlo con la guía en `Borrador` o `Rechazada`; en `EnRevision` y `Aprobada` la guía está congelada para él y el sistema lo rechaza (`409`, con el motivo: "retírala de revisión para volver a editarla" o "pide al director del programa que revoque la aprobación"). En una guía de un curso académico cerrado nadie puede hacerlo (`409`), tampoco el `DirectorPrograma` como corrección excepcional; en un curso activo, su corrección no cambia. La pantalla no ofrece el control en esos casos (solo lectura, ver [`abrirGuia()`](../abrirGuia/README.md)).
+
 ## Notas de diseño y trazabilidad
 
 - Wireframe alineado con la pantalla construida (#857): en lugar de una sola fila suelta con cabecera "PLANIFICACIÓN DOCENTE" y columna "Nº", dibuja la pantalla completa de [`abrirPlanificacionDocente()`](../abrirPlanificacionDocente/README.md) (cabecera "Guía docente", miga "GII · Programación I › Planificación docente" con **Añadir fila**, leyenda, columna "#") justo después de duplicar la sesión 3: la copia aparece como 4 y las siguientes bajan un puesto. Como la copia no está vinculada hasta Guardar borrador, el medidor da las dos cifras ("En pantalla: 6 sesiones · Guardado: 5 sesiones (mínimo 25)") con el aviso ⚠ en ámbar.

@@ -60,9 +60,11 @@ class PonderacionEvaluacionRepository:
     def vincular(self, id: int, guia: Guia) -> None:
         ponderacion = self.db.get(PonderacionEvaluacion, id)
         ponderacion.vinculada = True
-        self.db.commit()
+        # Issue #892: sin commit, el borrador es una sola transacción.
+        self.db.flush()
 
     def desvincular(self, id: int) -> None:
         ponderacion = self.db.get(PonderacionEvaluacion, id)
         self.db.delete(ponderacion)
-        self.db.commit()
+        # Issue #892: sin commit, el borrador es una sola transacción.
+        self.db.flush()

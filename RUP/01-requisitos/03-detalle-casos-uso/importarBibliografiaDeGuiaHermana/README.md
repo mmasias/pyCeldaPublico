@@ -58,7 +58,7 @@ Caso de uso reutilizado por `DirectorPrograma`, misma ficha -- ver [modelo del d
 
 **Matiz sobre `vinculada`**: el flujo normal (`c1` de [`enviarGuiaARevision()`](../enviarGuiaARevision/README.md), que bloquea el envío si queda cualquier fila `vinculada=False`) garantiza que una `Guia` `Aprobada` por la vía `enviar -> aprobar` -- y también una `EnRevision`, que ya pasó ese `c1` al enviarse -- tiene **todas** sus `ReferenciaBibliografica` vinculadas -- para ese origen, todas las copias nacen `vinculada=True` de todos modos. [`escalarGuiaAAprobada()`](../escalarGuiaAAprobada/README.md) es el único camino que **bypasea `c1`**: el `DirectorPrograma` escala a `Aprobada` sin resolver candidatas, así que una guía escalada puede llevar filas `vinculada=False`. Replicar `vinculada` fila a fila importa **específicamente para orígenes escalados**.
 
-**Guía destino `Aprobada`**: se permite importar y la `Guia` se degrada a `Borrador` -- mismo mecanismo que [`guardarBorradorGuia()`](../guardarBorradorGuia/README.md) (`Guia.confirmar_guardado()`), la misma transición `Aprobada -> Borrador` del [diagrama de estados de `Guia`](/RUP/00-modelo-del-dominio/estados-entidades/guia.puml) que dispara el `Profesor` al empezar a corregir.
+**Estado de la guía destino**: solo se importa sobre una `Guia` en `Borrador` o `Rechazada` de un curso académico activo, y la importación no le cambia el estado. Con la destino en `EnRevision` o `Aprobada` la importación se rechaza (`409`) y no se toca nada: está congelada para el `Profesor` (ver las precondiciones de estado más abajo). Importar es exclusivo del `Profesor` que imparte la guía destino; el `DirectorPrograma` no importa, ni siquiera como corrección excepcional. Hasta el 2026-11-29 (issue [#892](https://github.com/mmasias/pyCelda/issues/892)) se permitía importar sobre una destino `Aprobada`, que se degradaba a `Borrador`.
 
 **Rastro de la operación**: una sola fila de `HistorialCambio` por la importación completa (`campo="bibliografia"`), con el origen identificado en el comentario ("bibliografía importada desde GII / IYA003"). No una fila por referencia -- la operación es atómica. Es el único rastro de que el contenido no lo redactó el profesor destino.
 
@@ -69,6 +69,8 @@ Caso de uso reutilizado por `DirectorPrograma`, misma ficha -- ver [modelo del d
 **Guía canónica**: `GII__IYA003` (Programación I) como destino y `GIOI__IYA003` ("Informática", `Aprobada`) como origen -- par hermano real del piloto, no la guía canónica sola, por ser un caso de uso que necesita mostrar dos guías de programas distintos.
 
 **Tope de longitud de la referencia** (issue [#669](https://github.com/mmasias/pyCelda/issues/669)): la copia es literal, así que si alguna `ReferenciaBibliografica` de la guía origen supera los 500 caracteres (tope de [`crearReferenciaBibliografica()`](../crearReferenciaBibliografica/README.md), no aplicado a datos anteriores), la importación entera se rechaza con `422` (`Referencia P: el texto supera el límite de 500 caracteres`, siendo `P` la posición, desde 1, en la bibliografía origen) y el destino queda intacto: no se recorta en silencio. Barrera de entrada, sin rama en la especificación.
+
+**Precondiciones de estado y curso activo** (issue [#892](https://github.com/mmasias/pyCelda/issues/892)): el `Profesor` solo puede hacerlo con la guía en `Borrador` o `Rechazada`; en `EnRevision` y `Aprobada` la guía está congelada para él y el sistema lo rechaza (`409`, con el motivo: "retírala de revisión para volver a editarla" o "pide al director del programa que revoque la aprobación"). En una guía de un curso académico cerrado nadie puede hacerlo (`409`). La pantalla no ofrece el control en esos casos (solo lectura, ver [`abrirGuia()`](../abrirGuia/README.md)).
 
 ## Notas de diseño y trazabilidad
 
@@ -81,7 +83,7 @@ Caso de uso reutilizado por `DirectorPrograma`, misma ficha -- ver [modelo del d
 - [actoresCasosUsoProfesor.puml](/RUP/01-requisitos/01-actores-casos-uso/actoresCasosUsoProfesor.puml) -- catálogo de casos de uso de `Profesor` sobre `ReferenciaBibliografica`
 - [Modelo del dominio](/RUP/00-modelo-del-dominio/modeloDominio.puml) -- `Guia *-- ReferenciaBibliografica` (composición, exclusiva de la `Guia`: importar es copia, no enlace), `(Programa, Asignatura) .. AsignaturaPrograma` con `AsignaturaPrograma.asignatura_id` (issue #181), hermandad
 - [`abrirReferenciasBibliograficas()`](../abrirReferenciasBibliograficas/README.md) -- pantalla desde la que se dispara este caso de uso (self-loop sobre `REFERENCIAS_BIBLIOGRAFICAS_ABIERTO`)
-- [`guardarBorradorGuia()`](../guardarBorradorGuia/README.md) -- mecanismo de degradado `Aprobada -> Borrador` compartido
+- [`guardarBorradorGuia()`](../guardarBorradorGuia/README.md) -- misma regla de guía congelada para el `Profesor` (`EnRevision`/`Aprobada`: `409`)
 - [`descargarGuiaPDF()`](../descargarGuiaPDF/README.md) -- mismo patrón de `<<choice>>` estructural con botón condicional
 - [`importarPlanificacionDocenteDeGuiaHermana()`](../importarPlanificacionDocenteDeGuiaHermana/README.md) -- caso de uso gemelo para la planificación docente
 - [Issue #740](https://github.com/mmasias/pyCelda/issues/740) -- orígenes importables: `Aprobada`, o `EnRevision` que quien importa también imparte (2026-10-09)

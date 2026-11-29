@@ -29,7 +29,7 @@ state importarPlanificacionDocenteDesdeTexto as "importarPlanificacionDocenteDes
 
 importarPlanificacionDocenteDesdeTexto -[#green]-> PLANIFICACION_DOCENTE_ABIERTO_SALIDA
 note on link
-reemplaza la planificación docente; si la guía estaba Aprobada, pasa a Borrador
+reemplaza la planificación docente
 end note
 
 importarPlanificacionDocenteDesdeTexto -[#red]-> PLANIFICACION_DOCENTE_ABIERTO_SALIDA

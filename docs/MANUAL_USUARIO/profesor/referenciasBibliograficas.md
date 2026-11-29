@@ -28,7 +28,7 @@ Una tabla con todas las referencias ya creadas, agrupadas por tipo en orden alfa
 
 Dentro de cada tipo, las referencias se ordenan alfabéticamente solas (sin distinguir mayúsculas ni tildes, y sin contar comillas o corchetes iniciales), también en la guía y en el PDF; no hace falta darlas de alta en ningún orden. Los espacios y signos cuentan como en las normas de citación: Brown va antes que Browning. Las direcciones web se ordenan por el nombre del sitio, sin contar `http://`, `https://` ni `www.`.
 
-Si la guía está **Aprobada**, bajo el título aparece un aviso en ámbar: guardar un cambio la devolverá a borrador. El formulario de editar lo muestra también.
+Si la guía está **En revisión** o **Aprobada**, o es de un curso cerrado, la pantalla sale en solo lectura: bajo el título aparece un aviso que explica por qué, y no se pueden crear, editar, eliminar ni importar referencias (ver [Guía en solo lectura](redactarLaGuia.md#guía-en-solo-lectura)).
 
 ## Crear una referencia
 
@@ -65,7 +65,7 @@ Si la referencia supera los 500 caracteres se rechaza con el mensaje "La referen
 
 </div>
 
-Igual que con los instrumentos de evaluación: pulsar el lápiz **✏️** (Editar) de su fila para cambiarla, o pulsar la papelera **🗑️** (Eliminar) dos veces seguidas (la segunda para confirmar) para quitarla de la vista. El borrado no se hace definitivo hasta guardar el borrador de la guía. Como con los instrumentos, editar una referencia que ya forma parte de la guía se guarda en el acto y, si la guía estaba **Aprobada**, la devuelve a **Borrador**.
+Igual que con los instrumentos de evaluación: pulsar el lápiz **✏️** (Editar) de su fila para cambiarla, o pulsar la papelera **🗑️** (Eliminar) dos veces seguidas (la segunda para confirmar) para quitarla de la vista. El borrado no se hace definitivo hasta guardar el borrador de la guía. Como con los instrumentos, editar una referencia que ya forma parte de la guía se guarda en el acto y queda en el historial.
 
 ## Importar de una asignatura hermana
 

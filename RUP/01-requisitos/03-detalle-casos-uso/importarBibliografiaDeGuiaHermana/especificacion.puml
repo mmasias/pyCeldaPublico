@@ -41,7 +41,7 @@ state importarBibliografiaDeGuiaHermana as "importarBibliografiaDeGuiaHermana()"
 
 importarBibliografiaDeGuiaHermana -[#green]-> REFERENCIAS_BIBLIOGRAFICAS_ABIERTO_SALIDA
 note on link
-reemplaza la bibliografía; si la guía estaba Aprobada, pasa a Borrador
+reemplaza la bibliografía
 end note
 
 importarBibliografiaDeGuiaHermana -[#red]-> REFERENCIAS_BIBLIOGRAFICAS_ABIERTO_SALIDA

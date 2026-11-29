@@ -24,3 +24,45 @@
     ...
 }
 @endsalt
+
+@startsalt aprobarGuia-wireframe-confirmacion
+{
+    {+ Vista de Dirección · GII }
+    ====
+    {<b>Aprobar guía -- Programación I</b> | [Cancelar]}
+    <b>Programa:</b> GII -- Grado en Ingeniería Informática
+    <b>Estado actual:</b> [ En revisión ]
+    ⚠️ La guía no cumple las condiciones que se piden al profesor para enviarla a revisión:
+    · Falta asignar 5% en Prácticas (Evaluación continua) (mínimo 30%, asignado 25%)
+    · Planificación docente incompleta: 18 de 25 sesiones
+    Si confirmas, la guía quedará aprobada igualmente y el historial registrará que se aprobó con estos incumplimientos.
+    ====
+    {[<b>✅ Confirmar aprobación</b>] | [Cancelar]}
+}
+@endsalt
+
+@startsalt aprobarGuia-wireframe-bloqueada
+{
+    {+ Vista de Dirección · GII }
+    ====
+    {<b>Aprobar guía -- Programación I</b> | [Volver a la <b>guía</b>]}
+    <b>Programa:</b> GII -- Grado en Ingeniería Informática
+    <color:red>⛔ No se puede aprobar</color>
+    <b>Estado actual:</b> [ En revisión ]
+    La guía tiene ítems sin guardar: guárdalos como corrección o pide al profesor que los resuelva
+}
+@endsalt
+
+@startsalt aprobarGuia-wireframe-confirmada
+{
+    {+ Vista de Dirección · GII }
+    ====
+    {<b>Aprobar guía -- Programación I</b>}
+    <b>Programa:</b> GII -- Grado en Ingeniería Informática
+    <color:green><b>✓ GUÍA APROBADA</b></color>
+    <b>Estado anterior:</b> [ En revisión ]
+    <b>Estado actual:</b> [ Aprobada ]
+    <b>Comentario registrado:</b> "Aprobada con incumplimientos"
+    [Volver a las <b>guías</b>]
+}
+@endsalt

@@ -30,7 +30,7 @@ Desde la guía, pulsar [**🔧 Gestionar evaluación**](ponderacionesDeEvaluacio
 
 Una tabla con todos los instrumentos ya creados: **Instrumento**, **Sistema**, **Ponderación** y **Vinculada** (Sí o No -- ver más abajo), con el lápiz [**✏️**](ponderacionesDeEvaluacion.md#editar-un-instrumento) (Editar) y la papelera [**🗑️**](ponderacionesDeEvaluacion.md#eliminar-un-instrumento) (Eliminar) en cada fila. En la última fila, bajo **Ponderación**, el total asignado, en rojo si no suma 100%. La imagen muestra dos instrumentos aún sin confirmar (**Vinculada: No**), por eso el total sale con dos cifras (ver "Qué significa "Vinculada"" más abajo).
 
-Si la guía está **Aprobada**, bajo la miga aparece un aviso en ámbar: guardar un cambio la devolverá a borrador. El formulario de editar lo muestra también.
+Si la guía está **En revisión** o **Aprobada**, o es de un curso cerrado, la pantalla sale en solo lectura: bajo la miga aparece un aviso que explica por qué, no hay botones para crear, editar ni eliminar instrumentos, y del texto de convocatorias solo se ve el texto resultante (ver [Guía en solo lectura](redactarLaGuia.md#guía-en-solo-lectura)).
 
 Más abajo, alineada a la derecha y en pequeño porque es de referencia, la tabla **Sistemas de evaluación de la materia**: el catálogo completo de tipos de evaluación de la asignatura, con su porcentaje mínimo y máximo permitido, y cuánto hay asignado a cada uno. Si un sistema está fuera de su rango permitido, o en 0% siendo obligatorio, aparece marcado en rojo. Al pie, bajo **Asignado**, el total asignado, también en rojo si no suma 100%.
 
@@ -65,7 +65,7 @@ Si la ponderación es cero o un número negativo, aparece el error "La ponderaci
 1. En la tabla, pulsar el lápiz **✏️** (Editar) en la fila del instrumento.
 2. Cambiar lo necesario y pulsar **Guardar**; **Cancelar**, junto a él, vuelve a la lista sin guardar.
 
-Editar un instrumento que ya forma parte de la guía se guarda en el acto, sin pasar por [**💾 Guardar borrador**](redactarLaGuia.md#editar-y-guardar-el-temario). Si la guía estaba **Aprobada**, vuelve a **Borrador** (como con cualquier otro cambio en una guía aprobada) y habrá que enviarla de nuevo a revisión; el cambio queda en el historial.
+Editar un instrumento que ya forma parte de la guía se guarda en el acto, sin pasar por [**💾 Guardar borrador**](redactarLaGuia.md#editar-y-guardar-el-temario). El cambio queda en el historial, igual que la creación de un instrumento nuevo.
 
 ## Eliminar un instrumento
 
@@ -103,7 +103,7 @@ Al final de la pantalla, la sección **Texto de convocatorias** muestra el texto
 - Debajo, en un recuadro gris, una propuesta calculada con los instrumentos de evaluación final de la lista de arriba, guardados o no: "**PROPUESTA:** *Según los instrumentos de evaluación final de la lista: la prueba de evaluación final (Examen final teórico-práctico), 50 %.*" Cambia en cuanto se crea o se elimina un instrumento, y repite sus nombres tal como están escritos: conviene revisarla antes de usarla. El botón **Usar esta propuesta**, a la derecha, la copia a los dos campos, que se pueden retocar. Si el porcentaje escrito no coincide con la suma de los instrumentos de evaluación final, aparece un aviso, que no impide guardar.
 - El recuadro inferior muestra el texto resultante tal como saldrá en el documento; `[TABLA]` marca dónde va la tabla de instrumentos. Mientras falte un dato, el texto dice "pendiente de concretar" en su lugar, y **la guía no se puede enviar a revisión** (ver [Enviar, previsualizar y descargar](enviarPrevisualizarYDescargar.md)).
 - Los cambios se guardan con **💾 Guardar texto de convocatorias**; mientras hay cambios sin guardar aparece "(cambios sin guardar)", y al guardar, "Texto de convocatorias guardado.".
-- Este guardado es independiente de [**💾 Guardar borrador**](redactarLaGuia.md#editar-y-guardar-el-temario): se confirma en el momento. Si la guía estaba **Aprobada**, vuelve a **Borrador**. Salir de la pantalla sin guardar no avisa y descarta el cambio.
+- Este guardado es independiente de [**💾 Guardar borrador**](redactarLaGuia.md#editar-y-guardar-el-temario): se confirma en el momento. Salir de la pantalla sin guardar no avisa y descarta el cambio.
 
 Tras el texto de convocatorias, el documento oficial incluye siempre un párrafo fijo, **Régimen de uso de inteligencia artificial en las actividades de evaluación**, que remite al Protocolo de Medidas para Garantizar la Calidad y la Integridad Académicas de UNEATLANTICO. Ese párrafo no es editable y aparece en toda guía.
 

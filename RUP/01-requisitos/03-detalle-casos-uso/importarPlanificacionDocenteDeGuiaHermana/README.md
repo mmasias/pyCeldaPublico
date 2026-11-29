@@ -52,7 +52,7 @@ Reutilizado por `DirectorPrograma`, misma ficha (`DirectorPrograma --|> Profesor
 
 **Renumeración `1..N` en persistencia**: las `Sesion` copiadas se renumeran `1..N` en el orden `numero` del origen, y ese número queda persistido en `Sesion.numero` -- a diferencia de [`eliminarSesion()`](../eliminarSesion/README.md), donde la renumeración es solo posicional (de presentación) y `Sesion.numero` conserva el valor de alta. Aquí las filas son nuevas, la numeración secuencial desde 1 es su valor de alta, no un reajuste. **`Guia.sesiones_minimas` del destino NO se toca**: es config de la propia `AsignaturaPrograma` destino (umbral de la regla `c3` de [`enviarGuiaARevision()`](../enviarGuiaARevision/README.md), discussion [#206](https://github.com/mmasias/pyCelda/discussions/206)), puede diferir legítimamente del de la hermana; tras importar, el medidor "N / M sesiones" refleja el conteo real contra el umbral propio.
 
-**Guía destino `Aprobada`**: se permite y se degrada a `Borrador` (mismo mecanismo que `guardarBorradorGuia()`).
+**Estado de la guía destino**: solo `Borrador` o `Rechazada` de un curso académico activo, sin cambio de estado; en `EnRevision` o `Aprobada` se rechaza (`409`) sin tocar nada (ver las precondiciones de estado más abajo y la [ficha del caso gemelo](../importarBibliografiaDeGuiaHermana/README.md)). Hasta el 2026-11-29 (issue [#892](https://github.com/mmasias/pyCelda/issues/892)) se permitía importar sobre una destino `Aprobada`, que se degradaba a `Borrador`.
 
 **Rastro**: una sola fila de `HistorialCambio` (`campo="planificacion_docente"`), origen identificado en el comentario.
 
@@ -63,6 +63,8 @@ Reutilizado por `DirectorPrograma`, misma ficha (`DirectorPrograma --|> Profesor
 **Guía canónica**: `GII__IYA003` como destino, `GIOI__IYA003` (`Aprobada`) como origen -- par hermano real del piloto.
 
 **Tope de longitud de la descripción** (issue [#669](https://github.com/mmasias/pyCelda/issues/669)): la copia es literal, así que si alguna `Sesion` de la guía origen tiene una descripción de más de 500 caracteres (el tope de [`crearSesion()`](../crearSesion/README.md), no aplicado a datos anteriores), la importación entera se rechaza con `422` (`Sesión N: la descripción supera el límite de 500 caracteres`, siendo `N` el `numero` de la sesión origen) y el destino queda intacto: no se recorta en silencio. Barrera de entrada, sin rama en la especificación.
+
+**Precondiciones de estado y curso activo** (issue [#892](https://github.com/mmasias/pyCelda/issues/892)): el `Profesor` solo puede hacerlo con la guía en `Borrador` o `Rechazada`; en `EnRevision` y `Aprobada` la guía está congelada para él y el sistema lo rechaza (`409`, con el motivo: "retírala de revisión para volver a editarla" o "pide al director del programa que revoque la aprobación"). En una guía de un curso académico cerrado nadie puede hacerlo (`409`). La pantalla no ofrece el control en esos casos (solo lectura, ver [`abrirGuia()`](../abrirGuia/README.md)).
 
 ## Notas de diseño y trazabilidad
 

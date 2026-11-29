@@ -62,7 +62,44 @@ ETIQUETAS_ROL_AUTOR = {
     AUTOR_TIPO_ADMIN: "Administración",
 }
 
-COMENTARIOS_RESERVADOS = (COMENTARIO_EDICION_PROFESOR, COMENTARIO_CORRECCION_DIRECTOR)
+# Issue #892: filas de estado que deja el Profesor al enviar y al retirar.
+COMENTARIO_ENVIO_PROFESOR = "enviada a revisión por el Profesor"
+COMENTARIO_RETIRADA_PROFESOR = "retirada de revisión por el Profesor"
+
+COMENTARIOS_RESERVADOS = (
+    COMENTARIO_EDICION_PROFESOR,
+    COMENTARIO_CORRECCION_DIRECTOR,
+    COMENTARIO_ENVIO_PROFESOR,
+    COMENTARIO_RETIRADA_PROFESOR,
+)
+
+# Issue #892, punto 1: en estos estados la guía está congelada para el
+# Profesor (toda escritura suya responde 409). La corrección excepcional del
+# DirectorPrograma no cambia.
+ESTADOS_CONGELADOS_PROFESOR = ("EnRevision", "Aprobada")
+
+# Issue #892, punto 2: estados de origen de cada transición de guia.puml. Las
+# del Admin (cambio de profesorado #254) no pasan por aquí.
+ORIGENES_TRANSICION = {
+    "enviar_a_revision": ("Borrador", "Rechazada"),
+    "retirar_de_revision": ("EnRevision",),
+    "aprobar": ("EnRevision",),
+    "rechazar": ("EnRevision",),
+    "escalar_a_aprobada": ("Borrador", "Rechazada"),
+    "revocar_aprobacion": ("Aprobada",),
+}
+
+MOTIVO_CURSO_INACTIVO = (
+    "La guía es de un curso académico cerrado: solo se puede consultar"
+)
+MOTIVO_CONGELADA_EN_REVISION = (
+    "La guía está en revisión: no se puede editar. Retírala de revisión para "
+    "volver a editarla"
+)
+MOTIVO_CONGELADA_APROBADA = (
+    "La guía está aprobada: no se puede editar. Si hay que corregirla, pide al "
+    "director del programa que revoque la aprobación"
+)
 
 
 def es_edicion_del_profesor(
@@ -193,6 +230,20 @@ def actualizar_responsable_en_copia(
                 )
             )
     db.expire(guia, ["profesorado"])
+
+
+LONGITUD_SISTEMA_RESUMEN = 30
+
+
+def _nombre_corto_sistema(sistema) -> str:
+    """Nombre del SistemaEvaluacion en el resumen del historial (#896): el
+    código de la memoria ("SE1") o, sin código, el tipo recortado."""
+    if sistema.codigo:
+        return sistema.codigo
+    tipo = sistema.tipo.strip()
+    if len(tipo) <= LONGITUD_SISTEMA_RESUMEN:
+        return tipo
+    return tipo[: LONGITUD_SISTEMA_RESUMEN - 1].rstrip() + "…"
 
 
 class Guia(Base):
@@ -394,8 +445,8 @@ class Guia(Base):
         ultima = max(revocaciones, key=lambda h: (h.fecha, h.id or 0))
         # #731: si la guía volvió a Borrador porque el Profesor la editó, no
         # hay comentario del Director que mostrar (ni el de una revocación de
-        # un ciclo anterior).
-        if _es_edicion_del_profesor(ultima):
+        # un ciclo anterior). #892: tampoco si la retiró él de revisión.
+        if _es_edicion_del_profesor(ultima) or ultima.autor_tipo == AUTOR_TIPO_PROFESOR:
             return None
         return ultima.comentario
 
@@ -453,26 +504,75 @@ class Guia(Base):
         return anterior
 
     def confirmar_guardado(self, ahora: datetime | None = None) -> None:
+        # Issue #892: el Profesor ya no escribe sobre una guía Aprobada (409
+        # antes de llegar aquí), así que guardar no cambia el estado.
         self.fecha_ultima_modificacion = ahora or datetime.now(UTC)
-        if self.estado == "Aprobada":
-            self.estado = "Borrador"
 
-    def bloqueo_ponderaciones(self) -> str | None:
-        """Motivo concreto por el que la parte de PonderacionEvaluacion (regla
-        c2 de enviarGuiaARevision) bloquea el envío, o None si no bloquea.
-        Recorre TODOS los SistemaEvaluacion de la materia -- no solo los que ya
-        tienen alguna ponderación vinculada -- tratando como 0% el que no
-        tiene ninguna. Un sistema con ponderacion_minima == 0 no bloquea en 0%:
-        el rango [0, maxima] lo admite sin caso especial. Antes (issue #208) el
-        rango solo se validaba para los sistemas presentes en `vinculadas`, así
-        que un sistema requerido en 0% se colaba sin marcar error."""
+    def es_de_curso_activo(self) -> bool:
+        """Issue #892, punto 4: las guías de un curso académico que no es el
+        activo son de solo lectura para todos los actores."""
+        return (
+            self.curso_academico is not None
+            and self.curso_academico.estado == "Activo"
+        )
+
+    def motivo_solo_lectura(self, como_director: bool) -> str | None:
+        """Punto único (issue #892) que decide si la guía admite una escritura:
+        None si la admite, o el motivo por el que no. Curso inactivo: nadie
+        escribe. EnRevision y Aprobada: el Profesor no escribe; la corrección
+        excepcional del DirectorPrograma (#612) sí."""
+        if not self.es_de_curso_activo():
+            return MOTIVO_CURSO_INACTIVO
+        if not como_director:
+            if self.estado == "EnRevision":
+                return MOTIVO_CONGELADA_EN_REVISION
+            if self.estado == "Aprobada":
+                return MOTIVO_CONGELADA_APROBADA
+        return None
+
+    def motivo_transicion_no_permitida(self, accion: str) -> str | None:
+        """Issue #892, punto 2: None si la transición `accion` sale de un
+        estado permitido por guia.puml y la guía es de un curso activo; si no,
+        el motivo."""
+        if not self.es_de_curso_activo():
+            return MOTIVO_CURSO_INACTIVO
+        if self.estado not in ORIGENES_TRANSICION[accion]:
+            return f"Transición no permitida desde el estado {self.estado}"
+        return None
+
+    def incumplimientos_envio(self) -> list[str]:
+        """Issue #892, punto 3: motivos concretos de las condiciones de
+        completitud c2-c4 de enviarGuiaARevision que no se cumplen, en el
+        orden del caso de uso. Vacía si se cumplen todas. La misma lista
+        bloquea el envío del Profesor (422 con el primero) y avisa al
+        DirectorPrograma antes de aprobar o escalar."""
+        motivos = []
+        bloqueo = self.bloqueo_ponderaciones()
+        if bloqueo is not None:
+            motivos.append(bloqueo)
+        if not self.planificacion_docente_completa():
+            motivos.append(
+                "Planificación docente incompleta: "
+                f"{self.sesiones_vinculadas_count()} de {self.sesiones_minimas} sesiones"
+            )
+        bloqueo = self.bloqueo_convocatoria()
+        if bloqueo is not None:
+            motivos.append(bloqueo)
+        return motivos
+
+    def _diagnostico_ponderaciones(self) -> tuple | None:
+        """Dato estructurado de por qué la parte de PonderacionEvaluacion
+        (regla c2) bloquea, o None. Lo leen el motivo largo
+        (bloqueo_ponderaciones) y el corto del historial
+        (incumplimientos_resumidos, #896), para que no diverjan.
+
+        ("suma", total) | ("falta"/"sobra", sistema, minima/maxima, asignado)."""
         vinculadas = [p for p in self.ponderaciones if p.vinculada]
-        if not vinculadas:
-            return "Rango por sistema de evaluación o suma total incorrectos"
         # Aritmética exacta (#849): las ponderaciones son Numeric(5, 2); sumadas
         # en float, [3.12, 72.68, 4.28, 19.92] daba 100.00000000000001 != 100.
-        if sum((ponderacion_exacta(p.ponderacion) for p in vinculadas), Decimal(0)) != 100:
-            return "Rango por sistema de evaluación o suma total incorrectos"
+        total = sum((ponderacion_exacta(p.ponderacion) for p in vinculadas), Decimal(0))
+        if not vinculadas or total != 100:
+            return ("suma", total)
         por_sistema: dict[int, Decimal] = {}
         for p in vinculadas:
             por_sistema[p.sistema_evaluacion_id] = por_sistema.get(
@@ -483,16 +583,68 @@ class Guia(Base):
             minima = ponderacion_exacta(sistema.ponderacion_minima)
             maxima = ponderacion_exacta(sistema.ponderacion_maxima)
             if asignado < minima:
-                return (
-                    f"Falta asignar {float(minima - asignado):g}% en {sistema.etiqueta()} "
-                    f"(mínimo {float(minima):g}%, asignado {float(asignado):g}%)"
-                )
+                return ("falta", sistema, minima, asignado)
             if asignado > maxima:
-                return (
-                    f"Sobra {float(asignado - maxima):g}% en {sistema.etiqueta()} "
-                    f"(máximo {float(maxima):g}%, asignado {float(asignado):g}%)"
-                )
+                return ("sobra", sistema, maxima, asignado)
         return None
+
+    def bloqueo_ponderaciones(self) -> str | None:
+        """Motivo concreto por el que la parte de PonderacionEvaluacion (regla
+        c2 de enviarGuiaARevision) bloquea el envío, o None si no bloquea.
+        Recorre TODOS los SistemaEvaluacion de la materia -- no solo los que ya
+        tienen alguna ponderación vinculada -- tratando como 0% el que no
+        tiene ninguna. Un sistema con ponderacion_minima == 0 no bloquea en 0%:
+        el rango [0, maxima] lo admite sin caso especial. Antes (issue #208) el
+        rango solo se validaba para los sistemas presentes en `vinculadas`, así
+        que un sistema requerido en 0% se colaba sin marcar error."""
+        diagnostico = self._diagnostico_ponderaciones()
+        if diagnostico is None:
+            return None
+        if diagnostico[0] == "suma":
+            return "Rango por sistema de evaluación o suma total incorrectos"
+        tipo, sistema, limite, asignado = diagnostico
+        if tipo == "falta":
+            return (
+                f"Falta asignar {float(limite - asignado):g}% en {sistema.etiqueta()} "
+                f"(mínimo {float(limite):g}%, asignado {float(asignado):g}%)"
+            )
+        return (
+            f"Sobra {float(asignado - limite):g}% en {sistema.etiqueta()} "
+            f"(máximo {float(limite):g}%, asignado {float(asignado):g}%)"
+        )
+
+    def incumplimientos_resumidos(self) -> list[str]:
+        """Issue #896, punto 1: los mismos motivos que incumplimientos_envio(),
+        en versión corta para la fila de historial de aprobar o escalar (la
+        columna comentario mide 200). Cada motivo tiene una cota fija (el
+        sistema se nombra por su código o, sin código, por su tipo recortado a
+        LONGITUD_SISTEMA_RESUMEN), de modo que los tres caben siempre con el
+        prefijo más largo ("escalada a aprobada con incumplimientos: ")."""
+        motivos = []
+        diagnostico = self._diagnostico_ponderaciones()
+        if diagnostico is not None:
+            if diagnostico[0] == "suma":
+                motivos.append(f"ponderaciones suman {float(diagnostico[1]):g} %")
+            else:
+                tipo, sistema, limite, asignado = diagnostico
+                diferencia = limite - asignado if tipo == "falta" else asignado - limite
+                motivos.append(
+                    f"{tipo} {float(diferencia):g} % en {_nombre_corto_sistema(sistema)}"
+                )
+        if not self.planificacion_docente_completa():
+            faltan = self.sesiones_minimas - self.sesiones_vinculadas_count()
+            if faltan == 1:
+                motivos.append("falta 1 sesión del mínimo")
+            else:
+                motivos.append(f"faltan {faltan} sesiones del mínimo")
+        if self.bloqueo_convocatoria() is not None:
+            faltan = []
+            if not self.instrumento_extraordinario:
+                faltan.append("instrumento")
+            if self.porcentaje_recuperable is None:
+                faltan.append("porcentaje recuperable")
+            motivos.append(f"convocatoria extraordinaria sin {' ni '.join(faltan)}")
+        return motivos
 
     def puede_enviarse_a_revision(self) -> bool:
         return self.bloqueo_ponderaciones() is None
@@ -526,6 +678,12 @@ class Guia(Base):
 
     def enviar_a_revision(self) -> None:
         self.estado = "EnRevision"
+
+    def retirar_de_revision(self) -> None:
+        """retirarGuiaDeRevision() (issue #892): el Profesor recupera la guía
+        para seguir editándola. La comprobación del origen la hace quien llama
+        (motivo_transicion_no_permitida)."""
+        self.estado = "Borrador"
 
     def _sincronizar_profesorado(self) -> None:
         # issue #254: Guia -- Profesor es una copia que se re-deriva de la
@@ -589,4 +747,7 @@ class Guia(Base):
             self.fecha_generacion_pdf = datetime.now(UTC)
 
     def tiene_pdf_generado(self) -> bool:
-        return self.fecha_generacion_pdf is not None
+        # Issue #892, punto 5: el PDF oficial solo existe para una guía
+        # Aprobada, aunque haya estado aprobada antes (fecha_generacion_pdf se
+        # conserva como dato histórico).
+        return self.estado == "Aprobada" and self.fecha_generacion_pdf is not None

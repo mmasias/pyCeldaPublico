@@ -35,7 +35,6 @@ state editarTextoSistemaEvaluacion as "editarTextoSistemaEvaluacion()" {
     c -[#green]-> [*]
     note on link
     [plantilla conocida, porcentaje vacío o entre 1 y 100, instrumento de 300 caracteres como máximo]
-    [lo guarda el Profesor y la guía está Aprobada] <b>Sistema</b> devuelve la guía a Borrador
     [lo guarda el DirectorPrograma y la guía está Aprobada] <b>Sistema</b> devuelve la guía a Borrador
     [lo guarda el DirectorPrograma y la guía está EnRevision] <b>Sistema</b> pasa la guía a Rechazada
     <b>Sistema</b> persiste la plantilla y los datos y registra el cambio en el historial

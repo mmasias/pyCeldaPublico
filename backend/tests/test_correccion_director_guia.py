@@ -150,16 +150,16 @@ def test_director_ajeno_recibe_404_sin_cambiar_estado(
 def test_profesor_sigue_igual_sin_transicion_ni_historial_de_estado(
     client, db_session, guia_vinculada, sistema_evaluacion, escribir
 ):
-    """Profesor dueño (override por defecto del fixture `client`): las rutas
-    sueltas no tocan el estado; guardarBorrador() conserva su degradado propio
-    Aprobada -> Borrador sin fila de estado."""
-    _fijar_estado(db_session, guia_vinculada, "EnRevision")
+    """Profesor dueño (override por defecto del fixture `client`): escribir en
+    Borrador no toca el estado ni deja fila de estado. En EnRevision la guía
+    está congelada para él (#892, ver test_guia_congelada.py)."""
+    _fijar_estado(db_session, guia_vinculada, "Borrador")
 
     resp = escribir(client, guia_vinculada, sistema_evaluacion)
     assert resp.status_code in (200, 201)
 
     db_session.expire_all()
-    assert db_session.get(Guia, guia_vinculada.id).estado == "EnRevision"
+    assert db_session.get(Guia, guia_vinculada.id).estado == "Borrador"
     assert _historial_estado(db_session, guia_vinculada) == []
 
 

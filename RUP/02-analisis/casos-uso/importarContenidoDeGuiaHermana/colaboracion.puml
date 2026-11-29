@@ -25,6 +25,8 @@ ImportarContenidoDeGuiaHermanaView --> ImportarContenidoDeGuiaHermanaController:
 
 ImportarContenidoDeGuiaHermanaController --> GuiaRepository: <font size=8>obtener(guiaDestinoId) : Guia
 
+ImportarContenidoDeGuiaHermanaController --> Guia: <font size=8>motivoSoloLectura(comoDirector=false) [409 si EnRevision, Aprobada o curso cerrado]
+
 ImportarContenidoDeGuiaHermanaController --> AsignaturaProgramaRepository: <font size=8>listarHermanas(asignaturaProgramaId) : lista de AsignaturaPrograma
 
 ImportarContenidoDeGuiaHermanaController --> CursoAcademicoRepository: <font size=8>activo(universidadId) : CursoAcademico
@@ -41,7 +43,7 @@ ImportarContenidoDeGuiaHermanaController --> Guia: <font size=8>actualizarConten
 
 ImportarContenidoDeGuiaHermanaController --> HistorialCambio: <font size=8>registrar(campo="contenido", ...) [solo si el contenido cambio; origen en comentario]
 
-ImportarContenidoDeGuiaHermanaController --> Guia: <font size=8>confirmarGuardado() [Aprobada -> Borrador]
+ImportarContenidoDeGuiaHermanaController --> Guia: <font size=8>confirmarGuardado() [fecha de última modificación; sin cambio de estado]
 
 ImportarContenidoDeGuiaHermanaController --> GuiaRepository: <font size=8>actualizar(guia)
 

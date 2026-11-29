@@ -1,0 +1,49 @@
+@startuml retirarGuiaDeRevision-diseño
+title Diagrama de Secuencia - Retirar Guía de Revisión
+
+actor "Profesor" as Profesor
+participant "Vista (React)" as Vista
+participant "API (FastAPI)" as API
+participant "GuiaRepository" as GuiaRepo
+participant "Guia" as Guia
+participant "HistorialCambio" as HistorialCambio
+database "Base de Datos" as DB
+
+Profesor -> Vista: solicita retirar de revisión
+activate Vista
+Vista -> API: POST /api/v1/guias/{guia_id}/retirar-de-revision
+activate API
+
+API -> GuiaRepo: obtener(guia_id)
+activate GuiaRepo
+GuiaRepo -> DB: SELECT ... FROM guias WHERE id = :guia_id
+DB --> GuiaRepo: fila Guia
+GuiaRepo --> API: Guia
+deactivate GuiaRepo
+
+alt Profesor sin la asignatura asignada
+    API --> Vista: 404 Guia no encontrada
+else transición no permitida (estado distinto de EnRevision o curso cerrado)
+    API -> Guia: motivo_transicion_no_permitida("retirar_de_revision")
+    Guia --> API: motivo
+    API --> Vista: 409 (motivo)
+    Vista --> Profesor: error en la ficha, sin cambios
+else EnRevision, curso activo
+    API -> Guia: retirar_de_revision()
+    note right of Guia: EnRevision -> Borrador
+    API -> HistorialCambio: registrar("estado", "EnRevision", "Borrador",\n"retirada de revisión por el Profesor", autor profesor)
+    API -> GuiaRepo: actualizar(guia)
+    activate GuiaRepo
+    GuiaRepo -> DB: UPDATE guias / INSERT historial_cambios (una transacción)
+    DB --> GuiaRepo: ok
+    GuiaRepo --> API: Guia
+    deactivate GuiaRepo
+    API --> Vista: 200 OK (GuiaResponse)
+    Vista -> API: GET /api/v1/guias/{guia_id}
+    API --> Vista: AbrirGuiaResponse (Borrador)
+    Vista --> Profesor: ficha editable + "Guía retirada de revisión..."
+end
+deactivate API
+deactivate Vista
+
+@enduml

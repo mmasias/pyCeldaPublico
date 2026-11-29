@@ -77,9 +77,11 @@ class ReferenciaBibliograficaRepository:
     def vincular(self, id: int, guia: Guia) -> None:
         referencia = self.db.get(ReferenciaBibliografica, id)
         referencia.vinculada = True
-        self.db.commit()
+        # Issue #892: sin commit, el borrador es una sola transacción.
+        self.db.flush()
 
     def desvincular(self, id: int) -> None:
         referencia = self.db.get(ReferenciaBibliografica, id)
         self.db.delete(referencia)
-        self.db.commit()
+        # Issue #892: sin commit, el borrador es una sola transacción.
+        self.db.flush()

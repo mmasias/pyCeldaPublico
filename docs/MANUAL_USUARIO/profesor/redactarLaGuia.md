@@ -28,11 +28,11 @@ Arriba, el título **Guía docente**, con los accesos [**🏠 Inicio**](entrarYV
 
 En **Profesores**, junto a cada nombre aparece entre paréntesis su papel en la asignatura: **Responsable**, **Imparte** o los dos (**Responsable · Imparte**). Los dos papeles pueden editar la guía por igual. En el documento oficial (PDF y previsualización) solo aparecen quienes imparten.
 
-Si la guía está **Aprobada**, bajo la ficha aparece un aviso en ámbar: "⚠️ Esta guía está aprobada: si guardas un cambio, volverá a borrador y habrá que enviarla de nuevo a revisión."
+Si la guía está **En revisión** o **Aprobada**, o es de un curso académico ya cerrado, no se puede editar: bajo la ficha aparece un aviso en ámbar que explica por qué, y la guía se muestra en solo lectura (ver [Guía en solo lectura](#guía-en-solo-lectura)).
 
 Si hay instrumentos, referencias o sesiones creados o marcados para eliminar en las pantallas de gestión que aún no se han confirmado, aparece en ámbar "⚠️ Hay ítems sin guardar: no cuentan hasta pulsar \"Guardar borrador\"." (ver [Editar y guardar el temario](#editar-y-guardar-el-temario)).
 
-Debajo de la ficha, los botones de trabajo: [**💾 Guardar borrador**](redactarLaGuia.md#editar-y-guardar-el-temario), [**📤 Enviar a revisión**](enviarPrevisualizarYDescargar.md#enviar-la-guía-a-revisión), [**👁️ Previsualizar**](enviarPrevisualizarYDescargar.md#previsualizar-el-documento-oficial) o, si la guía está aprobada, [**⬇️ Descargar PDF**](enviarPrevisualizarYDescargar.md#descargar-el-pdf) en su lugar (ver [Enviar, previsualizar y descargar](enviarPrevisualizarYDescargar.md)).
+Debajo de la ficha, los botones de trabajo (con la guía en **Borrador** o **Rechazada**): [**💾 Guardar borrador**](redactarLaGuia.md#editar-y-guardar-el-temario), [**📤 Enviar a revisión**](enviarPrevisualizarYDescargar.md#enviar-la-guía-a-revisión), [**👁️ Previsualizar**](enviarPrevisualizarYDescargar.md#previsualizar-el-documento-oficial) o, si la guía está aprobada, [**⬇️ Descargar PDF**](enviarPrevisualizarYDescargar.md#descargar-el-pdf) en su lugar (ver [Enviar, previsualizar y descargar](enviarPrevisualizarYDescargar.md)).
 
 Después, en este orden:
 
@@ -76,7 +76,7 @@ Si la misma asignatura se imparte también en otro programa y hay alguna guía d
 1. Elegir la guía de origen en la lista. Aparece el aviso "Esto reemplazará el contenido actual, incluidos cambios sin guardar."
 2. Pulsar **📥 Importar contenido**.
 
-La importación sustituye el temario de inmediato y queda guardada: no hace falta pulsar [**💾 Guardar borrador**](redactarLaGuia.md#editar-y-guardar-el-temario) después. Si la guía estaba **Aprobada**, pasa a **Borrador**, como con cualquier otro guardado; el estado de la ficha se actualiza al volver a abrir la guía.
+La importación sustituye el temario de inmediato y queda guardada: no hace falta pulsar [**💾 Guardar borrador**](redactarLaGuia.md#editar-y-guardar-el-temario) después.
 
 ### De qué guías hermanas se puede importar
 
@@ -94,8 +94,8 @@ Importar es una copia. Lo copiado no cambia si después cambia la guía de orige
 ## Los cuatro estados de la guía
 
 - **Borrador**: la guía está en preparación. El contenido, la evaluación, la bibliografía y la planificación docente son editables libremente.
-- **En revisión**: la guía se ha enviado y está pendiente de que el director de programa la revise. Sigue siendo editable mientras tanto.
-- **Aprobada**: el director ha dado el visto bueno. En este estado el documento oficial ya se puede descargar en PDF. El contenido sigue siendo editable, pero en cuanto se guarda cualquier cambio la guía vuelve automáticamente a **Borrador**: con [**💾 Guardar borrador**](redactarLaGuia.md#editar-y-guardar-el-temario), al editar un instrumento, una referencia o una sesión que ya forman parte de la guía, con [**📑 Duplicar**](planificacionDocenteYCronograma.md#duplicar-una-sesión) una sesión, con [**💾 Guardar texto**](ponderacionesDeEvaluacion.md#texto-de-convocatorias) de convocatorias o con una importación. Una guía aprobada no puede quedar con cambios sin revisar, así que hace falta enviarla a revisión otra vez al terminar de editar. El aviso en ámbar lo recuerda en la guía y en sus pantallas de gestión.
+- **En revisión**: la guía se ha enviado y está pendiente de que el director de programa la revise. Mientras tanto **no se puede editar**. Si hace falta cambiar algo antes de que el director decida, se retira de revisión con **↩️ Retirar de revisión** (ver [Retirar la guía de revisión](#retirar-la-guía-de-revisión)) y, al terminar, se vuelve a enviar.
+- **Aprobada**: el director ha dado el visto bueno. En este estado el documento oficial ya se puede descargar en PDF y la guía **no se puede editar**. Si se detecta un error, hay que pedir al director de programa que revoque la aprobación: la guía vuelve a **Borrador**, se corrige y se envía de nuevo a revisión.
 - **Rechazada**: el director ha devuelto la guía con comentarios. El motivo del rechazo aparece en cursiva bajo el estado, en la tabla de **Inicio** (dentro de la guía no se muestra). Tras corregir lo necesario, la guía puede enviarse de nuevo a revisión.
 
 Si una guía pasa a **En revisión** sin ninguna acción del profesorado, y aparece un aviso en la parte de arriba explicando el motivo, es porque Admin ha cambiado quién imparte esa asignatura estando la guía ya aprobada (cambiar solo quién es responsable no cambia el estado de la guía) -- es automático, no un error.
@@ -103,6 +103,19 @@ Si una guía pasa a **En revisión** sin ninguna acción del profesorado, y apar
 Si el director revoca una aprobación ya concedida, la guía vuelve a **Borrador** y su comentario aparece en cursiva en la tabla de **Inicio**, igual que con un rechazo.
 
 El director de programa también puede, como corrección excepcional, cambiar directamente el contenido, la evaluación, la bibliografía o la planificación de la guía. Si lo hace con la guía **En revisión**, pasa a **Rechazada**; si está **Aprobada**, vuelve a **Borrador**. En ambos casos el comentario que aparece en **Inicio** es "corrección directa del Director".
+
+## Guía en solo lectura
+
+Con la guía **En revisión** o **Aprobada**, la ficha se muestra sin controles de edición: el temario aparece como texto (sin cuadro editable), y desaparecen **💾 Guardar borrador**, **📤 Enviar a revisión**, la importación de guía hermana y los botones **🔧 Gestionar** de evaluación, bibliografía y planificación docente. Sobre los botones, un aviso con 🔒 explica el motivo:
+
+- En revisión: "Esta guía está en revisión: no se puede editar mientras el director la revisa. Si necesitas cambiar algo, pulsa "Retirar de revisión"."
+- Aprobada: "Esta guía está aprobada: no se puede editar. Si detectas un error, pide al director del programa que revoque la aprobación."
+
+Lo mismo ocurre, en cualquier estado, con las guías de un **curso académico cerrado** (los de años anteriores): "Esta guía es de un curso académico cerrado: solo se puede consultar." Se pueden consultar, previsualizar y, si están aprobadas, descargar en PDF, pero nadie puede cambiarlas.
+
+## Retirar la guía de revisión
+
+Con la guía **En revisión**, el botón **↩️ Retirar de revisión** la devuelve a **Borrador** sin esperar la decisión del director. La ficha se recarga en el acto, ya editable, con el mensaje "Guía retirada de revisión: vuelve a estar en borrador y puedes editarla". La retirada queda en el historial de la guía. Al terminar los cambios, hay que [enviarla de nuevo a revisión](enviarPrevisualizarYDescargar.md#enviar-la-guía-a-revisión).
 
 ## Qué no es editable aquí
 
