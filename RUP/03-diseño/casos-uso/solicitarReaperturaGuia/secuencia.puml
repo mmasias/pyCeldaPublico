@@ -1,0 +1,58 @@
+@startuml solicitarReaperturaGuia-diseño
+title Diagrama de Secuencia - Solicitar Reapertura de Guía
+
+actor "Profesor" as Profesor
+participant "Vista (React)" as Vista
+participant "API (FastAPI)" as API
+participant "GuiaRepository" as GuiaRepo
+participant "Guia" as Guia
+participant "SolicitudReapertura" as Solicitud
+participant "HistorialCambio" as HistorialCambio
+database "Base de Datos" as DB
+
+Profesor -> Vista: introduce motivo, solicita enviar
+activate Vista
+Vista -> API: POST /api/v1/guias/{guia_id}/solicitud-reapertura (motivo)
+activate API
+
+API -> GuiaRepo: obtener(guia_id)
+activate GuiaRepo
+GuiaRepo -> DB: SELECT ... FROM guias WHERE id = :guia_id
+DB --> GuiaRepo: fila Guia (con solicitudes_reapertura)
+GuiaRepo --> API: Guia
+deactivate GuiaRepo
+
+alt Profesor sin la asignatura asignada
+    API --> Vista: 404 Guia no encontrada
+else el Profesor dirige el programa de la guía
+    API --> Vista: 409 (revoca desde la vista de Dirección)
+else guía no Aprobada, curso cerrado o solicitud ya pendiente
+    API -> Guia: motivo_transicion_no_permitida("revocar_aprobacion"),\nsolicitud_reapertura_pendiente
+    Guia --> API: motivo
+    API --> Vista: 409 (motivo)
+else motivo vacío o de más de 200 caracteres
+    API --> Vista: 422
+else Aprobada, curso activo, sin pendiente
+    API -> Solicitud: SolicitudReapertura(guia, profesor, motivo)
+    note right of Solicitud: estado Pendiente
+    API -> HistorialCambio: registrar("solicitud_reapertura", "", "Pendiente", motivo, autor profesor)
+    API -> GuiaRepo: actualizar(guia)
+    activate GuiaRepo
+    GuiaRepo -> DB: INSERT solicitudes_reapertura / INSERT historial_cambios (una transacción)
+    alt otra Pendiente de la misma guía creada a la vez (índice único parcial)
+        DB --> GuiaRepo: IntegrityError
+        GuiaRepo --> API: rollback
+        API --> Vista: 409 (ya hay una solicitud pendiente)
+    end
+    DB --> GuiaRepo: ok
+    GuiaRepo --> API: Guia
+    deactivate GuiaRepo
+    API --> Vista: 200 OK (SolicitudReaperturaResponse)
+    Vista -> API: GET /api/v1/guias/{guia_id}
+    API --> Vista: AbrirGuiaResponse (solicitud_reapertura Pendiente)
+    Vista --> Profesor: ficha con "Solicitud de reapertura: Solicitud enviada el ..."
+end
+deactivate API
+deactivate Vista
+
+@enduml

@@ -178,6 +178,16 @@ package "Guía docente" {
   Guia *-- PlanificacionDocente
   PlanificacionDocente *-- Sesion
 
+  class SolicitudReapertura {
+    motivo
+    estado
+    fechaSolicitud
+    comentarioRespuesta
+    fechaRespuesta
+  }
+
+  Guia *-- SolicitudReapertura
+
   class ProfesorGuia {
     imparte
     esResponsable
@@ -235,5 +245,7 @@ package "Personas y roles" {
 }
 
 (Guia, Profesor) .. ProfesorGuia
+Profesor "1" -- "0..*" SolicitudReapertura : <sub>solicita</sub>
+DirectorPrograma "0..1" -- "0..*" SolicitudReapertura : <sub>responde</sub>
 
 @enduml

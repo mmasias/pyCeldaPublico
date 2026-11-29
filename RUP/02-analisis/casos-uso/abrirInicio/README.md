@@ -13,7 +13,7 @@
 
 Traducción a clases de análisis del caso de uso [`abrirInicio()`](/RUP/01-requisitos/03-detalle-casos-uso/abrirInicio/README.md): primitiva de navegación que compone dos casos de uso ya catalogados, sin `<<choice>>` ni dato de dominio propio. Mismo estatus que [`abrirPanelAdministracion()`](../abrirPanelAdministracion/README.md): no cuenta en el catálogo de 102, pero tiene ficha completa.
 
-**Sin `Controlador` ni `Modelo` propios**: `abrirInicio()` no recupera ni muta ningún dato por su cuenta -- cada sección la resuelve el caso de uso que incluye, con su propio controlador y repositorio ya cerrados en Análisis (`AbrirAsignaturasProgramaView`/`ProgramaController` para "Mis guías", `AbrirProgramasView`/`ProgramaController` para "Mis programas"). La `Vista` de `abrirInicio()` solo compone esas dos y ofrece la navegación a abrir una guía o un programa concretos.
+**Sin `Controlador` ni `Modelo` propios** (hasta el issue [#894](https://github.com/mmasias/pyCelda/issues/894), que añade el bloque "Pendientes de tu revisión", ver más abajo): `abrirInicio()` no recupera ni muta ningún dato por su cuenta -- cada sección la resuelve el caso de uso que incluye, con su propio controlador y repositorio ya cerrados en Análisis (`AbrirAsignaturasProgramaView`/`ProgramaController` para "Mis guías", `AbrirProgramasView`/`ProgramaController` para "Mis programas"). La `Vista` de `abrirInicio()` solo compone esas dos y ofrece la navegación a abrir una guía o un programa concretos.
 
 <div align=center>
 
@@ -31,12 +31,20 @@ Traducción a clases de análisis del caso de uso [`abrirInicio()`](/RUP/01-requ
 - compone la sección "Mis guías" (`<<include>>` de [`abrirAsignaturasPrograma()`](../abrirAsignaturasPrograma/README.md) en su variante filtrada por profesor) si la cuenta tiene fila en `Profesor`.
 - compone la sección "Mis programas" (`<<include>>` de [`abrirProgramas()`](../abrirProgramas/README.md) en su variante filtrada por director) si la cuenta dirige `>= 1` `Programa`.
 - una sección cuya capacidad no aplica se presenta vacía o ausente, nunca como error -- el punto de entrada tras el login no puede fallar para una cuenta ya autenticada y reconocida.
-- ofrece la navegación a `abrirGuia()` (desde una fila de "Mis guías") y a `abrirPrograma()` (desde una fila de "Mis programas").
+- compone el bloque "Pendientes de tu revisión" si la cuenta dirige `>= 1` `Programa` (issue [#894](https://github.com/mmasias/pyCelda/issues/894)): las `Guia` `EnRevision` y las que tienen una `SolicitudReapertura` pendiente, en el curso activo de cada programa dirigido, cada una con su acceso a `abrirGuia()` en la vista de Dirección. Sustituye a la línea de guías que esperan revisión.
+- ofrece la navegación a `abrirGuia()` (desde una fila de "Mis guías" o del bloque de pendientes) y a `abrirPrograma()` (desde una fila de "Mis programas").
 
 **Colaboraciones:**
 - **Entrada:** `:SESION_CERRADA` -- alcanzable como `<<extend>>` de [`iniciarSesion()`](../iniciarSesion/README.md) (condición `rol in {Profesor, DirectorPrograma}`, punto "tras validación exitosa"). La rama de `Admin` extiende a [`abrirPanelAdministracion()`](../abrirPanelAdministracion/README.md), no aquí.
 - **Control:** ninguno propio -- cada sección usa el `ProgramaController` ya introducido por los casos incluidos.
 - **Salida:** `:Collaboration AbrirAsignaturasPrograma` / `:Collaboration AbrirProgramas` (secciones incluidas), `:GUIA_ABIERTO` (`abrirGuia()`) o `:PROGRAMA_ABIERTO` (`abrirPrograma()`).
+
+### `GuiaController` (bloque de pendientes, issue #894)
+
+**Responsabilidades:**
+- lista, de los programas que dirige la cuenta y en el curso activo de cada uno, las `Guia` `EnRevision` y las que tienen una `SolicitudReapertura` pendiente; `[]` si no dirige nada (capacidad ausente, nunca error).
+
+La respuesta a la última solicitud de reapertura de cada guía de "Mis guías" llega con el listado de [`abrirAsignaturasPrograma()`](../abrirAsignaturasPrograma/README.md) (variante Profesor): la `Guia` dice si su última solicitud está respondida y sigue vigente (la guía no ha cambiado de estado desde la respuesta).
 
 ## Nota sobre la resolución de rol
 

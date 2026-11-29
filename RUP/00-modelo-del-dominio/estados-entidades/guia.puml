@@ -17,6 +17,7 @@ Rechazada --> EnRevision : <sub><b>Profesor</b></sub>\n<sub>reenvía a revisión
 Rechazada --> Aprobada : <sub><b>DirectorPrograma</b></sub>\n<sub>escalado directo</sub>
 
 Aprobada --> Borrador : <sub><b>DirectorPrograma</b></sub>\n<sub>revoca la aprobación</sub>
+Aprobada --> Borrador : <sub><b>DirectorPrograma</b></sub>\n<sub>acepta la solicitud de reapertura</sub>\n<sub>del profesorado</sub>
 Aprobada --> Borrador : <sub><b>DirectorPrograma</b></sub>\n<sub>edita el contenido</sub>\n<sub>(corrección excepcional)</sub>
 Aprobada --> EnRevision : <sub><b>Admin</b></sub>\n<sub>incidencia al generar el PDF</sub>
 Aprobada --> EnRevision : <sub><b>Admin</b></sub>\n<sub>cambio en los profesores que</sub>\n<sub>la imparten</sub>

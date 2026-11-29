@@ -33,6 +33,15 @@ activate HistorialCambio
 HistorialCambio --> API: HistorialCambio
 deactivate HistorialCambio
 
+opt solicitud de reapertura pendiente (issue #894)
+    API -> API: cerrar_solicitud_al_salir_de_aprobada(guia, director, fecha)
+    note right of API
+      SolicitudReapertura Pendiente -> CerradaPorRevocacion
+      (UPDATE ... WHERE estado = 'Pendiente');
+      registrar("solicitud_reapertura", "Pendiente", "CerradaPorRevocacion"), misma fecha
+    end note
+end
+
 API -> GuiaRepo: actualizar(guia)
 activate GuiaRepo
 GuiaRepo -> DB: UPDATE guias SET estado = 'Borrador' ...

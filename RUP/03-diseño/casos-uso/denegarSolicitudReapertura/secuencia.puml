@@ -1,0 +1,47 @@
+@startuml denegarSolicitudReapertura-diseño
+title Diagrama de Secuencia - Denegar Solicitud de Reapertura
+
+actor "DirectorPrograma" as DirectorPrograma
+participant "Vista (React)" as Vista
+participant "API (FastAPI)" as API
+participant "GuiaRepository" as GuiaRepo
+participant "Guia" as Guia
+participant "SolicitudReapertura" as Solicitud
+participant "HistorialCambio" as HistorialCambio
+database "Base de Datos" as DB
+
+DirectorPrograma -> Vista: introduce comentario, solicita denegar
+activate Vista
+Vista -> API: POST /api/v1/guias/{guia_id}/solicitud-reapertura/denegar (comentario)
+activate API
+
+API -> GuiaRepo: obtener(guia_id)
+activate GuiaRepo
+GuiaRepo -> DB: SELECT ... FROM guias WHERE id = :guia_id
+DB --> GuiaRepo: fila Guia (con solicitudes_reapertura)
+GuiaRepo --> API: Guia
+deactivate GuiaRepo
+
+alt el director no dirige el programa de la guía
+    API --> Vista: 404 Guia no encontrada
+else no Aprobada, curso cerrado o sin solicitud pendiente
+    API --> Vista: 409 (motivo)
+else comentario vacío o de más de 200 caracteres
+    API --> Vista: 422
+else Aprobada, curso activo, solicitud pendiente
+    API -> Solicitud: denegar(director_programa_id, comentario, fecha)
+    note right of Solicitud: Pendiente -> Denegada
+    API -> HistorialCambio: registrar("solicitud_reapertura", "Pendiente", "Denegada",\ncomentario, autor director)
+    API -> GuiaRepo: actualizar(guia)
+    activate GuiaRepo
+    GuiaRepo -> DB: UPDATE solicitudes_reapertura / INSERT historial_cambios (una transacción)
+    DB --> GuiaRepo: ok
+    GuiaRepo --> API: Guia
+    deactivate GuiaRepo
+    API --> Vista: 200 OK
+    Vista --> DirectorPrograma: "✓ SOLICITUD DE REAPERTURA DENEGADA",\nestado anterior y actual Aprobada, comentario registrado
+end
+deactivate API
+deactivate Vista
+
+@enduml

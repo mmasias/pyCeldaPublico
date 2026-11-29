@@ -55,6 +55,8 @@ Bajada a diseño del caso de análisis [`abrirGuia()`](/RUP/02-analisis/casos-us
 
 **Programa en la guía del Profesor (issue [#790](https://github.com/mmasias/pyCelda/issues/790))**: `AsignaturaProgramaDeGuiaResponse` gana `programa_codigo` (`AsignaturaPrograma.programa_codigo`, la sigla de `materia.programa`; `None` sin programa), junto a `programa_nombre`. Sin consulta nueva: la relación ya está cargada para `programa_nombre`. La composición "sigla · asignatura" vive en el frontend (`etiquetaGuia.ts`), solo para el `Profesor` (con `Miga` en recorte ancho, clase `miga-recortada-ancha`); el `DirectorPrograma` sigue con el nombre de la asignatura bajo la cabecera del programa. `AsignaturaDeGuia.tsx` (formularios de tercer nivel e importaciones) muestra asignatura y programa a los dos roles.
 
+**Solicitud de reapertura (issue [#894](https://github.com/mmasias/pyCelda/issues/894))**: `AbrirGuiaResponse` gana `solicitud_reapertura` (`Guia.solicitud_reapertura_visible`, `SolicitudReaperturaResponse`: misma regla que la marca de "Mis guías", issue #904 punto 2) y `puede_solicitar_reapertura` (`_puede_solicitar_reapertura()` del router, sobre `_motivo_no_puede_solicitar()`, única fuente de verdad: profesor asignado que no dirige el programa, guía `Aprobada` de curso activo y sin otra pendiente). La ficha decide con esos dos campos qué pinta, sin reimplementar la regla.
+
 ## Referencias
 
 - [`abrirGuia()` en Análisis](/RUP/02-analisis/casos-uso/abrirGuia/README.md) -- diagrama de colaboración origen: fusión vinculado+pendiente por colección, sin capa Service.

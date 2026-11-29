@@ -118,6 +118,10 @@ export interface AbrirGuiaResponse extends GuiaResponse {
   resumen_completitud: ResumenCompletitudResponse;
   // issue #892: false = guía de un curso cerrado, solo lectura para todos.
   curso_activo: boolean;
+  // Issue #894: última solicitud de reapertura y si quien abre la guía puede
+  // pedir una ahora (lo decide el backend).
+  solicitud_reapertura: SolicitudReaperturaResponse | null;
+  puede_solicitar_reapertura: boolean;
 }
 
 export interface GuiaResumenResponse {
@@ -475,6 +479,58 @@ export async function revocarAprobacionGuia(
   datos: RevocarAprobacionGuiaRequest,
 ): Promise<GuiaResponse> {
   return post<GuiaResponse>(`/api/v1/guias/${guiaId}/revocar-aprobacion`, datos);
+}
+
+/** Issue #894: solicitud del profesorado para que el director revoque la
+ * aprobación de la guía. */
+export interface SolicitudReaperturaResponse {
+  id: number;
+  guia_id: number;
+  estado: "Pendiente" | "Aceptada" | "Denegada" | "CerradaPorRevocacion";
+  motivo: string;
+  solicitante_nombre: string;
+  fecha_solicitud: string;
+  comentario_respuesta: string | null;
+  fecha_respuesta: string | null;
+}
+
+export async function solicitarReaperturaGuia(
+  guiaId: number,
+  motivo: string,
+): Promise<SolicitudReaperturaResponse> {
+  return post<SolicitudReaperturaResponse>(`/api/v1/guias/${guiaId}/solicitud-reapertura`, {
+    motivo,
+  });
+}
+
+export async function aceptarSolicitudReapertura(guiaId: number): Promise<GuiaResponse> {
+  return post<GuiaResponse>(`/api/v1/guias/${guiaId}/solicitud-reapertura/aceptar`);
+}
+
+export async function denegarSolicitudReapertura(
+  guiaId: number,
+  comentario: string,
+): Promise<SolicitudReaperturaResponse> {
+  return post<SolicitudReaperturaResponse>(
+    `/api/v1/guias/${guiaId}/solicitud-reapertura/denegar`,
+    { comentario },
+  );
+}
+
+/** Fila del bloque "Pendientes de tu revisión" del Inicio del director
+ * (#894): guía en revisión o con solicitud de reapertura pendiente. */
+export interface PendienteRevisionResponse {
+  guia_id: number;
+  programa_id: number;
+  programa_nombre: string;
+  asignatura_programa_nombre: string | null;
+  tipo: "revision" | "reapertura";
+  fecha: string | null;
+  motivo: string | null;
+}
+
+export async function listarPendientesDeRevision(): Promise<PendienteRevisionResponse[]> {
+  return get<PendienteRevisionResponse[]>("/api/v1/pendientes-de-revision");
 }
 
 export interface PlantillaEvaluacion {
@@ -1042,6 +1098,8 @@ export interface AsignaturaProgramaParaProfesorResponse {
   estado_guia: string | null;
   comentario_rechazo: string | null;
   comentario_revocacion: string | null;
+  // Issue #894: marca de "Mis guías" (solicitud respondida).
+  respuesta_reapertura: SolicitudReaperturaResponse | null;
 }
 
 export async function listarMisAsignaturasPrograma(): Promise<AsignaturaProgramaParaProfesorResponse[]> {

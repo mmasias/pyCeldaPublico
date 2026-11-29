@@ -31,6 +31,9 @@ Recuento actual (verificado contra las carpetas, issue [#662](https://github.com
 |[`escalarGuiaAAprobada()`](escalarGuiaAAprobada/README.md)|Hecho|
 |[`revocarAprobacionGuia()`](revocarAprobacionGuia/README.md)|Hecho|
 |[`retirarGuiaDeRevision()`](retirarGuiaDeRevision/README.md)|Hecho|
+|[`solicitarReaperturaGuia()`](solicitarReaperturaGuia/README.md)|Hecho|
+|[`aceptarSolicitudReapertura()`](aceptarSolicitudReapertura/README.md)|Hecho|
+|[`denegarSolicitudReapertura()`](denegarSolicitudReapertura/README.md)|Hecho|
 |[`notificarGuiasActualizadas()`](notificarGuiasActualizadas/README.md)|Hecho -- sin endpoint que toque base de datos|
 |[`descargarGuiaPDF()`](descargarGuiaPDF/README.md)|Hecho -- render real WeasyPrint (v1, [#218](https://github.com/mmasias/pyCelda/discussions/218))|
 |[`previsualizarGuia()`](previsualizarGuia/README.md)|Hecho -- vista HTML, misma plantilla que `descargarGuiaPDF()`|
@@ -76,7 +79,7 @@ Recuento actual (verificado contra las carpetas, issue [#662](https://github.com
 |[`abrirFacultades()`](abrirFacultades/README.md)|Hecho|
 |[`abrirMetodologiaDocente()`](abrirMetodologiaDocente/README.md)|Hecho|
 |[`abrirMetodologiasDocentes()`](abrirMetodologiasDocentes/README.md)|Hecho|
-|[`abrirInicio()`](abrirInicio/README.md)|Hecho -- sin endpoint propio; compone `abrirAsignaturasPrograma()`/`abrirProgramas()` (endpoints `_opcional` -> `[]`); discussion #274|
+|[`abrirInicio()`](abrirInicio/README.md)|Hecho -- sin endpoint propio; compone `abrirAsignaturasPrograma()`/`abrirProgramas()` (endpoints `_opcional` -> `[]`); discussion #274; desde el issue #894, `GET /api/v1/pendientes-de-revision` para el bloque "Pendientes de tu revisión"|
 |[`abrirPanelAdministracion()`](abrirPanelAdministracion/README.md)|Hecho -- sin endpoint de backend (menú resuelto en el cliente, sin fetch)|
 |[`abrirPlanificacionDocente()`](abrirPlanificacionDocente/README.md)|Hecho|
 |[`abrirProfesor()`](abrirProfesor/README.md)|Hecho|
@@ -201,3 +204,7 @@ Ninguna ficha nueva ni retirada: 130 carpetas con ficha. Rehecha: [`editarTextoS
 ## Guía congelada para el profesor (issue [#892](https://github.com/mmasias/pyCelda/issues/892))
 
 1 ficha nueva: 134 carpetas con ficha. [`retirarGuiaDeRevision()`](retirarGuiaDeRevision/README.md) (issue [#892](https://github.com/mmasias/pyCelda/issues/892)): el `Profesor` retira de revisión su guía `EnRevision` para volver a editarla.
+
+## Solicitud de reapertura de una guía aprobada (issue [#894](https://github.com/mmasias/pyCelda/issues/894))
+
+3 fichas nuevas: 137 carpetas con ficha. [`solicitarReaperturaGuia()`](solicitarReaperturaGuia/README.md) (`Profesor`), [`aceptarSolicitudReapertura()`](aceptarSolicitudReapertura/README.md) y [`denegarSolicitudReapertura()`](denegarSolicitudReapertura/README.md) (`DirectorPrograma`), sobre la entidad nueva `SolicitudReapertura`. Retocadas: [`revocarAprobacionGuia()`](revocarAprobacionGuia/README.md) (cierra la solicitud pendiente), [`abrirGuia()`](abrirGuia/README.md) y [`abrirInicio()`](abrirInicio/README.md).

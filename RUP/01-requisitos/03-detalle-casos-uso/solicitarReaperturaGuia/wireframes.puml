@@ -1,0 +1,47 @@
+@startsalt solicitarReaperturaGuia-wireframe
+{
+    {<b>Solicitar reapertura -- Programación I</b> | [Cancelar]}
+    <b>Estado actual:</b> [ Aprobada ]
+    El director del programa recibirá la solicitud. Si la acepta, la guía vuelve a Borrador y podrás editarla.
+    <b>Motivo (obligatorio):</b>
+    {+
+        "La ponderación del examen final no coincide con la de la memoria"
+        " "
+        " "
+    }
+    63 / 200
+    ====
+    {[<b>Enviar solicitud</b>] | [Cancelar]}
+}
+@endsalt
+
+@startsalt solicitarReaperturaGuia-wireframe-enviada
+{
+    {+ Vista de Docente }
+    ====
+    {<b>Guía docente</b> | [Inicio] | [Mis programas] | [Mi perfil] | [Cerrar sesión]}
+    <b>GII · Programación I</b>
+    {
+        <b>Programa:</b> Grado en Ingeniería Informática | <b>Estado:</b> [ Aprobada ]
+        <b>Semestre:</b> 1 | <b>Creación:</b> 1/9/2026, 10:30:00
+        <b>Profesores:</b> | <b>Última modificación:</b> 10/9/2026, 11:20:00
+        · Ana Pérez (Responsable · Imparte) | <b>Generación del PDF:</b> 10/9/2026, 11:20:00
+    }
+    ====
+    🔒 Esta guía está aprobada y no se puede editar. Hay una solicitud de reapertura pendiente de respuesta.
+    📨 <b>Solicitud de reapertura:</b> Solicitud enviada el 12/9/2026, pendiente de respuesta
+    {[Descargar PDF]}
+    ====
+    <b>Contenido</b>
+    ...
+}
+@endsalt
+
+@startsalt solicitarReaperturaGuia-wireframe-bloqueada
+{
+    {<b>Solicitar reapertura -- Programación I</b> | [Volver a la <b>guía</b>]}
+    <color:red>⛔ No se puede solicitar la reapertura</color>
+    <b>Estado actual:</b> [ Aprobada ]
+    Ya hay una solicitud de reapertura pendiente para esta guía.
+}
+@endsalt

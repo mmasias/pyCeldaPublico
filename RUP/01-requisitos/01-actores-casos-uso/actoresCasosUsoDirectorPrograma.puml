@@ -140,6 +140,8 @@ package Revision {
   usecase escalarGuiaAAprobada as "escalarGuiaAAprobada()"
   usecase notificarGuiasActualizadas as "notificarGuiasActualizadas()"
   usecase revocarAprobacionGuia as "revocarAprobacionGuia()"
+  usecase aceptarSolicitudReapertura as "aceptarSolicitudReapertura()"
+  usecase denegarSolicitudReapertura as "denegarSolicitudReapertura()"
 }
 
 abrirProgramas -- DirectorPrograma
@@ -203,6 +205,8 @@ rechazarGuia -- DirectorPrograma
 escalarGuiaAAprobada -- DirectorPrograma
 notificarGuiasActualizadas -- DirectorPrograma
 revocarAprobacionGuia -- DirectorPrograma
+aceptarSolicitudReapertura -- DirectorPrograma
+denegarSolicitudReapertura -- DirectorPrograma
 ' editarSemestreGuia() retirado (#743, #782): la Guia no cambia de semestre
 
 ' Relación cruzada entre packages -- al final para no duplicar el usecase

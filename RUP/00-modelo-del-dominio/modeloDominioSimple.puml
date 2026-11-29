@@ -91,9 +91,13 @@ package "Guía docente" {
   Guia *-- PlanificacionDocente
   PlanificacionDocente *-- Sesion
   class ProfesorGuia
+  class SolicitudReapertura
+  Guia *-- SolicitudReapertura
 }
 
 
 (Guia, Profesor) .. ProfesorGuia
+Profesor -- SolicitudReapertura
+DirectorPrograma -- SolicitudReapertura
 
 @enduml

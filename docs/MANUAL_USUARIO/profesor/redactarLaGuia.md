@@ -95,12 +95,12 @@ Importar es una copia. Lo copiado no cambia si después cambia la guía de orige
 
 - **Borrador**: la guía está en preparación. El contenido, la evaluación, la bibliografía y la planificación docente son editables libremente.
 - **En revisión**: la guía se ha enviado y está pendiente de que el director de programa la revise. Mientras tanto **no se puede editar**. Si hace falta cambiar algo antes de que el director decida, se retira de revisión con **↩️ Retirar de revisión** (ver [Retirar la guía de revisión](#retirar-la-guía-de-revisión)) y, al terminar, se vuelve a enviar.
-- **Aprobada**: el director ha dado el visto bueno. En este estado el documento oficial ya se puede descargar en PDF y la guía **no se puede editar**. Si se detecta un error, hay que pedir al director de programa que revoque la aprobación: la guía vuelve a **Borrador**, se corrige y se envía de nuevo a revisión.
+- **Aprobada**: el director ha dado el visto bueno. En este estado el documento oficial ya se puede descargar en PDF y la guía **no se puede editar**. Si se detecta un error, se pide al director de programa con [**📨 Solicitar reapertura**](#solicitar-la-reapertura-de-una-guía-aprobada): si la acepta, la guía vuelve a **Borrador**, se corrige y se envía de nuevo a revisión.
 - **Rechazada**: el director ha devuelto la guía con comentarios. El motivo del rechazo aparece en cursiva bajo el estado, en la tabla de **Inicio** (dentro de la guía no se muestra). Tras corregir lo necesario, la guía puede enviarse de nuevo a revisión.
 
 Si una guía pasa a **En revisión** sin ninguna acción del profesorado, y aparece un aviso en la parte de arriba explicando el motivo, es porque Admin ha cambiado quién imparte esa asignatura estando la guía ya aprobada (cambiar solo quién es responsable no cambia el estado de la guía) -- es automático, no un error.
 
-Si el director revoca una aprobación ya concedida, la guía vuelve a **Borrador** y su comentario aparece en cursiva en la tabla de **Inicio**, igual que con un rechazo.
+Si el director revoca una aprobación ya concedida, la guía vuelve a **Borrador** y su comentario aparece en cursiva en la tabla de **Inicio**, igual que con un rechazo. Si lo hace porque se lo ha pedido el profesorado y acepta la [solicitud de reapertura](#solicitar-la-reapertura-de-una-guía-aprobada), no hay comentario: lo que se ve es la respuesta a la solicitud.
 
 El director de programa también puede, como corrección excepcional, cambiar directamente el contenido, la evaluación, la bibliografía o la planificación de la guía. Si lo hace con la guía **En revisión**, pasa a **Rechazada**; si está **Aprobada**, vuelve a **Borrador**. En ambos casos el comentario que aparece en **Inicio** es "corrección directa del Director".
 
@@ -109,13 +109,37 @@ El director de programa también puede, como corrección excepcional, cambiar di
 Con la guía **En revisión** o **Aprobada**, la ficha se muestra sin controles de edición: el temario aparece como texto (sin cuadro editable), y desaparecen **💾 Guardar borrador**, **📤 Enviar a revisión**, la importación de guía hermana y los botones **🔧 Gestionar** de evaluación, bibliografía y planificación docente. Sobre los botones, un aviso con 🔒 explica el motivo:
 
 - En revisión: "Esta guía está en revisión: no se puede editar mientras el director la revisa. Si necesitas cambiar algo, pulsa "Retirar de revisión"."
-- Aprobada: "Esta guía está aprobada: no se puede editar. Si detectas un error, pide al director del programa que revoque la aprobación."
+- Aprobada: "Esta guía está aprobada y no se puede editar. Si hay que corregir algo, usa "Solicitar reapertura"." Junto a **⬇️ Descargar PDF** aparece [**📨 Solicitar reapertura**](#solicitar-la-reapertura-de-una-guía-aprobada) para pedírselo desde aquí. Con una solicitud ya enviada y sin respuesta, el aviso dice en su lugar "Esta guía está aprobada y no se puede editar. Hay una solicitud de reapertura pendiente de respuesta." Si quien imparte la asignatura dirige además el programa, el aviso es "Esta guía está aprobada. Como diriges el programa, puedes revocar la aprobación desde la vista de Dirección."
 
 Lo mismo ocurre, en cualquier estado, con las guías de un **curso académico cerrado** (los de años anteriores): "Esta guía es de un curso académico cerrado: solo se puede consultar." Se pueden consultar, previsualizar y, si están aprobadas, descargar en PDF, pero nadie puede cambiarlas.
 
 ## Retirar la guía de revisión
 
 Con la guía **En revisión**, el botón **↩️ Retirar de revisión** la devuelve a **Borrador** sin esperar la decisión del director. La ficha se recarga en el acto, ya editable, con el mensaje "Guía retirada de revisión: vuelve a estar en borrador y puedes editarla". La retirada queda en el historial de la guía. Al terminar los cambios, hay que [enviarla de nuevo a revisión](enviarPrevisualizarYDescargar.md#enviar-la-guía-a-revisión).
+
+## Solicitar la reapertura de una guía aprobada
+
+<div align=center>
+
+|![](/images/RUP/01-requisitos/03-detalle-casos-uso/solicitarReaperturaGuia/wireframe.svg)
+|:-:
+
+</div>
+
+Con la guía **Aprobada**, si se detecta un error, se pide al director del programa que la reabra con **📨 Solicitar reapertura**, junto a **⬇️ Descargar PDF**. Se abre la pantalla **Solicitar reapertura -- asignatura**, con el estado actual de la guía y el aviso "El director del programa recibirá la solicitud. Si la acepta, la guía vuelve a Borrador y podrás editarla.". Hay que escribir el **Motivo (obligatorio)**, de 200 caracteres como máximo (el contador de debajo se pone en rojo si se pasa), y pulsar **📨 Enviar solicitud**; **Cancelar** vuelve a la guía sin enviar nada (si ya se ha escrito algo, pregunta antes "Tienes cambios sin guardar. ¿Salir sin guardarlos?"). Si entretanto la guía ha dejado de admitir la solicitud, la pantalla lo dice con "⛔ No se puede solicitar la reapertura", el estado actual y el motivo concreto (por ejemplo, "Ya hay una solicitud de reapertura pendiente para esta guía." si otro profesor de la asignatura acaba de pedirla, o "Solo se puede solicitar la reapertura de una guía aprobada."), con **Volver a la guía** en la cabecera.
+
+Al enviarla, se vuelve a la guía, que sigue **Aprobada** (y con su PDF) mientras el director no responda. El aviso pasa a decir que la solicitud está pendiente de respuesta, debajo aparece "📨 Solicitud de reapertura: Solicitud enviada el 12/9/2026, pendiente de respuesta", y el botón **📨 Solicitar reapertura** desaparece: solo puede haber una solicitud pendiente por guía, aunque la impartan varios profesores (si otro profesor de la asignatura ya la ha pedido, tampoco aparece). El botón tampoco aparece en las guías de cursos cerrados ni a quien dirige el programa de la guía: el director la reabre él mismo, revocando la aprobación (ver el [manual de Director de Programa](../directorPrograma/revisarYAprobarGuias.md#revocar-una-aprobación)).
+
+La línea **Solicitud de reapertura** de la guía muestra la solicitud pendiente mientras espera respuesta y, cuando ya está respondida, la respuesta, solo mientras la guía siga en el estado en que la dejó; desaparece con el siguiente cambio de estado (por ejemplo, al enviarla de nuevo a revisión):
+
+- "Aceptada el *fecha*: la guía vuelve a Borrador": el director la ha aceptado; la guía está en **Borrador** y se puede editar.
+- "Denegada el *fecha*: *comentario del director*": la guía sigue **Aprobada**; el comentario explica por qué. Si hace falta, se puede volver a solicitar.
+- "La guía se reabrió el *fecha* por revocación del director": el director revocó la aprobación por su cuenta (o corrigió la guía) antes de responder; la guía está en **Borrador**.
+- "Cerrada el *fecha*: la guía pasó a revisión por un cambio en el profesorado": Admin cambió quién imparte la asignatura y la guía volvió a **En revisión**; la solicitud se cierra sola, porque la guía ya no está aprobada.
+
+En una guía de un curso académico ya cerrado no se muestra una solicitud que se quedó sin respuesta: ya nadie puede responderla.
+
+La misma respuesta aparece en **Inicio**, en la tabla **Mis guías**, bajo el estado de la guía, precedida de 📨, mientras la guía siga en el estado en que la dejó la respuesta (ver [Entrar y ver las asignaturas](entrarYVerTusAsignaturas.md#qué-muestra-inicio)).
 
 ## Qué no es editable aquí
 

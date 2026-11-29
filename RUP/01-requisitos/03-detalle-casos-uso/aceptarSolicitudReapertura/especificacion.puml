@@ -1,0 +1,45 @@
+@startuml aceptarSolicitudReapertura
+
+skinparam linetype polyline
+
+state GUIA_ABIERTO
+state GUIAS_DEL_PROGRAMA_ABIERTOS_SALIDA as "GUIAS_DEL_PROGRAMA_ABIERTO"
+state GUIA_ABIERTO_SALIDA as "GUIA_ABIERTO"
+
+GUIA_ABIERTO -[#green]-> aceptarSolicitudReapertura
+note on link
+<b>DirectorPrograma</b> solicita aceptar la solicitud de reapertura de la Guia
+end note
+
+state aceptarSolicitudReapertura as "aceptarSolicitudReapertura()" {
+
+    state c <<choice>>
+
+    [*] -[#green]-> c
+
+    c -[#green]-> [*]
+    note on link
+    [Guia aprobada, de un curso académico activo, con solicitud de reapertura pendiente]
+    <b>Sistema</b> presenta la solicitud aceptada y la Guia reabierta, con estado anterior, estado actual y comentario registrado
+    <b>Sistema</b> permite solicitar volver a las guías
+    <b>DirectorPrograma</b> solicita volver a las guías
+    end note
+
+    c -[#red]-> [*]
+    note on link
+    [Guia en otro estado, de un curso académico cerrado, o sin solicitud pendiente]
+    <b>Sistema</b> presenta error
+    end note
+}
+
+aceptarSolicitudReapertura -[#green]-> GUIAS_DEL_PROGRAMA_ABIERTOS_SALIDA
+note on link
+Guia Aprobada -> Borrador; SolicitudReapertura Pendiente -> Aceptada; registra los dos cambios en HistorialCambio
+end note
+
+aceptarSolicitudReapertura -[#red]-> GUIA_ABIERTO_SALIDA
+note on link
+sin cambios
+end note
+
+@enduml

@@ -1,0 +1,26 @@
+@startsalt aceptarSolicitudReapertura-wireframe
+{
+    {+ Vista de Dirección · GII }
+    ====
+    {<b>Grado en Ingeniería Informática</b> | [Inicio] | [Mis programas] | [Cerrar sesión]}
+    {[Vista general] | [<b>Guías</b>]}
+    {[Materias] | [Resultados de aprendizaje] | [Competencias] | [Metodologías] | [Actividades formativas] | [Asignaturas]}
+    ====
+    {Guías › <b>Programación I</b>}
+    <color:green><b>✓ SOLICITUD ACEPTADA: GUÍA REABIERTA</b></color>
+    <b>Estado anterior:</b> [ Aprobada ]
+    <b>Estado actual:</b> [ Borrador ]
+    <b>Comentario registrado:</b> "reabierta por solicitud de reapertura del profesorado"
+    [Volver a las <b>guías</b>]
+    ====
+    {
+        <b>Semestre:</b> 1 | <b>Estado:</b> [ Borrador ]
+        <b>Profesores:</b> | <b>Creación:</b> 1/9/2026, 10:30:00
+        · Ana Pérez (Responsable · Imparte) | <b>Última modificación:</b> 10/9/2026, 11:20:00
+         . | <b>Generación del PDF:</b> 10/9/2026, 11:20:00
+    }
+    ====
+    <b>Contenido</b>
+    ...
+}
+@endsalt

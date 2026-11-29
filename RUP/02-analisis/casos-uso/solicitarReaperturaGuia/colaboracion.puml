@@ -1,0 +1,34 @@
+@startuml solicitarReaperturaGuia-analisis
+skinparam linetype polyline
+
+left to right direction
+
+rectangle #CDEBA5 ":GUIA_ABIERTO" as GuiaAbierto
+rectangle #CDEBA5 ":GUIA_ABIERTO" as GuiaAbiertoSalida
+
+package solicitarReaperturaGuia as "solicitarReaperturaGuia()" {
+    rectangle #629EF9 SolicitarReaperturaGuiaView
+    rectangle #b5bd68 GuiaController
+    rectangle #F2AC4E Guia
+    rectangle #F2AC4E SolicitudReapertura
+    rectangle #F2AC4E HistorialCambio
+    rectangle #F2AC4E GuiaRepository
+}
+
+GuiaAbierto --> SolicitarReaperturaGuiaView: <font size=8>solicitarReaperturaGuia(guiaId, motivo)
+
+SolicitarReaperturaGuiaView --> GuiaController: <font size=8>solicitarReapertura(guiaId, motivo) : SolicitudReapertura
+
+GuiaController --> Guia: <font size=8>admiteSolicitudReapertura() : boolean
+GuiaController --> SolicitudReapertura: <font size=8>crear(guia, profesor, motivo) : SolicitudReapertura
+GuiaController --> HistorialCambio: <font size=8>registrar("solicitud_reapertura", "", "Pendiente", motivo) : HistorialCambio
+GuiaController --> GuiaRepository: <font size=8>actualizar(guia) : Guia
+
+Guia -- SolicitudReapertura
+Guia -- HistorialCambio
+GuiaRepository -- Guia
+
+SolicitarReaperturaGuiaView ..[#green]> GuiaAbiertoSalida: <font size=8>solicitud pendiente de respuesta
+SolicitarReaperturaGuiaView ..[#blue]> GuiaAbiertoSalida: <font size=8>cancelar, sin cambios
+
+@enduml

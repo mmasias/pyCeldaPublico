@@ -35,7 +35,7 @@ Es el destino de la rama `Profesor`/`DirectorPrograma` de [`iniciarSesion()`](/R
 ## Participantes
 
 - **Vista**: `Inicio.tsx` (React, ruta `/inicio`) -- lee `GET /auth/me`, y según `es_profesor` / `dirige_programas` monta `<TablaMisGuias>` (sección "Mis guías") y/o `<TablaMisProgramas>` (sección "Mis programas"). Componentes `components/TablaMisGuias.tsx` y `components/TablaMisProgramas.tsx`, extraídos de `MisAsignaturasPrograma.tsx` / `Programas.tsx` para reutilizarlos aquí y en las pantallas completas de deep link.
-- **API**: ninguna propia. Reutiliza `GET /api/v1/mis-asignaturas-programa` ([`abrirAsignaturasPrograma()`](/RUP/03-diseño/casos-uso/abrirAsignaturasPrograma/README.md) variante Profesor) y `GET /api/v1/programas` ([`abrirProgramas()`](/RUP/03-diseño/casos-uso/abrirProgramas/README.md) variante DirectorPrograma).
+- **API**: ninguna propia hasta el issue #894 (ver más abajo, `GET /api/v1/pendientes-de-revision`). Reutiliza `GET /api/v1/mis-asignaturas-programa` ([`abrirAsignaturasPrograma()`](/RUP/03-diseño/casos-uso/abrirAsignaturasPrograma/README.md) variante Profesor) y `GET /api/v1/programas` ([`abrirProgramas()`](/RUP/03-diseño/casos-uso/abrirProgramas/README.md) variante DirectorPrograma).
 - **Modelo / Repositorio**: ninguno -- vía los casos incluidos.
 
 ## Decisiones de diseño
@@ -44,6 +44,8 @@ Es el destino de la rama `Profesor`/`DirectorPrograma` de [`iniciarSesion()`](/R
 - **Los dos endpoints incluidos pasan a la variante `_opcional` de su dependencia de auth y devuelven `[]` en vez de `403`** (ver [`iniciarSesion()` en Diseño](/RUP/03-diseño/casos-uso/iniciarSesion/README.md) y las fichas de Diseño de `abrirProgramas()`/`abrirAsignaturasPrograma()`): así una sección cuya capacidad no aplica se presenta vacía, sin necesidad de que el frontend distinga "sin permiso" de "sin datos".
 - **Fetch condicional por booleano, no siempre**: `Inicio.tsx` solo pide `/api/v1/programas` si `dirige_programas`, y `/api/v1/mis-asignaturas-programa` si `es_profesor` -- evita una petición que devolvería `[]` seguro. Una cuenta degenerada (ni imparte ni dirige) no hace ninguna de las dos y ve un aviso plano.
 - **Rutas `/programas` y `/mis-asignaturas-programa` conservadas** como pantallas completas (deep link), reescritas para montar el mismo componente de tabla + un botón "Volver a inicio".
+
+**Pendientes de tu revisión (issue [#894](https://github.com/mmasias/pyCelda/issues/894))**: primer endpoint propio de esta pantalla, `GET /api/v1/pendientes-de-revision` (`routers/guia.py::listar_pendientes_de_revision`, `PendienteRevisionResponse`: `guia_id`, `programa_id`, `programa_nombre`, `asignatura_programa_nombre`, `tipo` `"revision"`/`"reapertura"`, `fecha`, `motivo`). Mismo criterio que los endpoints incluidos: `get_current_director_programa_id_opcional` y `[]` si la cuenta no dirige nada. Sustituye al conteo de guías en revisión que `Inicio.tsx` hacía por programa para la línea "🚦 N guías esperan tu revisión". La respuesta de la solicitud en "Mis guías" viaja en `AsignaturaProgramaParaProfesorResponse.respuesta_reapertura` (`Guia.respuesta_reapertura_vigente`) y la pinta `TablaMisGuias.tsx` bajo el estado.
 
 ## Referencias
 

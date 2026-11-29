@@ -1,0 +1,59 @@
+@startuml solicitarReaperturaGuia
+
+skinparam linetype polyline
+
+state GUIA_ABIERTO
+state GUIA_ABIERTO_SALIDA as "GUIA_ABIERTO"
+
+GUIA_ABIERTO -[#green]-> solicitarReaperturaGuia
+note on link
+<b>Profesor</b> solicita pedir la reapertura de la Guia
+end note
+
+state solicitarReaperturaGuia as "solicitarReaperturaGuia()" {
+
+    state " " as IntroduciendoMotivo
+    state c <<choice>>
+
+    [*] -[#green]-> IntroduciendoMotivo
+    note on link
+    <b>Sistema</b> presenta el estado actual de la Guia y qué ocurre si el director acepta
+    <b>Sistema</b> permite introducir motivo
+    <b>Sistema</b> permite solicitar enviar/cancelar
+    end note
+
+    IntroduciendoMotivo -[#green]-> c
+    note on link
+    <b>Profesor</b> introduce motivo
+    <b>Profesor</b> solicita enviar
+    end note
+
+    c -[#green]-> [*]
+    note on link
+    [motivo informado, de 200 caracteres como máximo; Guia aprobada, de un curso académico activo, sin otra solicitud pendiente]
+    <b>Sistema</b> presenta la Guia con la solicitud pendiente de respuesta
+    end note
+
+    c -[#red]-> IntroduciendoMotivo
+    note on link
+    [motivo vacío o de más de 200 caracteres, o Guia que ya no admite la solicitud]
+    <b>Sistema</b> presenta error
+    end note
+
+    IntroduciendoMotivo -[#blue]-> [*]
+    note on link
+    <b>Profesor</b> solicita cancelar
+    end note
+}
+
+solicitarReaperturaGuia -[#green]-> GUIA_ABIERTO_SALIDA
+note on link
+registra SolicitudReapertura Pendiente y su paso en HistorialCambio; la Guia sigue Aprobada
+end note
+
+solicitarReaperturaGuia -[#blue]-> GUIA_ABIERTO_SALIDA
+note on link
+<b>Sistema</b> presenta la Guia sin cambios
+end note
+
+@enduml

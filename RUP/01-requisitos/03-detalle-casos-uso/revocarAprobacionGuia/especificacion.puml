@@ -36,6 +36,7 @@ state revocarAprobacionGuia as "revocarAprobacionGuia()" {
 revocarAprobacionGuia -[#green]-> GUIAS_DEL_PROGRAMA_ABIERTOS_SALIDA
 note on link
 Aprobada -> Borrador; registra comentario (opcional) en HistorialCambio
+si hay SolicitudReapertura pendiente, pasa a CerradaPorRevocacion y se registra en HistorialCambio
 end note
 
 revocarAprobacionGuia -[#blue]-> GUIA_ABIERTO_SALIDA

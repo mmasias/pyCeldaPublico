@@ -1,0 +1,17 @@
+@startuml solicitudReapertura
+
+left to right direction
+
+[*] --> Pendiente : <sub><b>Profesor</b></sub>\n<sub>solicita la reapertura</sub>\n<sub>de su guía aprobada</sub>
+
+Pendiente --> Aceptada : <sub><b>DirectorPrograma</b></sub>\n<sub>acepta</sub>\n<sub>(la guía vuelve a Borrador)</sub>
+Pendiente --> Denegada : <sub><b>DirectorPrograma</b></sub>\n<sub>deniega con comentario</sub>\n<sub>(la guía sigue Aprobada)</sub>
+Pendiente --> CerradaPorRevocacion : <sub>la guía sale de Aprobada por otro camino:</sub>\n<sub><b>DirectorPrograma</b> revoca o corrige (Borrador)</sub>\n<sub><b>Admin</b> cambia quién la imparte (EnRevision)</sub>
+
+Aceptada --> [*]
+Denegada --> [*]
+CerradaPorRevocacion --> [*]
+
+note "Una sola Pendiente por guía" as N1
+
+@enduml

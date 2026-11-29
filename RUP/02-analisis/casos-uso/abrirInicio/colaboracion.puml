@@ -11,12 +11,19 @@ rectangle #CDEBA5 ":PROGRAMA_ABIERTO" as ProgramaAbierto
 
 package abrirInicio as "abrirInicio()" {
     rectangle #629EF9 AbrirInicioView
+    rectangle #b5bd68 GuiaController
+    rectangle #F2AC4E Guia
+    rectangle #F2AC4E SolicitudReapertura
 }
 
 SesionCerrada --> AbrirInicioView: <font size=8>abrirInicio() -- <<extend>> de iniciarSesion() (rol in {Profesor, DirectorPrograma})
 
 AbrirInicioView ..[#green]> AbrirAsignaturasPrograma: <font size=8> <<include>> seccion "Mis guias" (si rol == Profesor)
 AbrirInicioView ..[#green]> AbrirProgramas: <font size=8> <<include>> seccion "Mis programas" (si dirige >= 1 Programa)
+
+AbrirInicioView --> GuiaController: <font size=8>listarPendientesDeRevision() : Guia[] -- bloque "Pendientes de tu revision" (si dirige >= 1 Programa)
+GuiaController --> Guia: <font size=8>estado, solicitudReaperturaPendiente()
+Guia -- SolicitudReapertura
 
 AbrirInicioView --> GuiaAbierto: <font size=8>abrirGuia()
 AbrirInicioView --> ProgramaAbierto: <font size=8>abrirPrograma()

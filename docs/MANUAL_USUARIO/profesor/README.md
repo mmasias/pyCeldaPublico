@@ -11,6 +11,7 @@ pyCelda gestiona la guía docente de las asignaturas: temario, evaluación, bibl
   - Crear, editar y eliminar la bibliografía de cada guía, o importarla directamente de una guía ya aprobada de la misma asignatura en otro programa.
   - Crear, editar y eliminar las sesiones de la planificación docente (el cronograma de clases), arrancarla de golpe con una plantilla genérica, o importarla de una guía hermana o desde texto.
 - Enviar la guía a revisión, previsualizar el documento oficial y descargar el PDF una vez aprobada.
+- Pedir al director de programa la reapertura de una guía ya aprobada y ver su respuesta.
 - Mantener el perfil académico (datos generales, doctorado, acreditación, sexenios y experiencia), que se confirma una vez por curso.
 
 Todas las pantallas del modo académico (Profesor y Director) se reconocen por una **barra naranja** fija en el borde superior de la ventana. Arriba a la derecha de cada pantalla están siempre los mismos accesos: [**🏠 Inicio**](entrarYVerTusAsignaturas.md#qué-muestra-inicio), [**🎓 Mis programas**](../directorPrograma/entrarYVerLosProgramas.md#mis-programas) (si la cuenta dirige algún programa), [**🪪 Mi perfil**](miPerfil.md) y, separado, **🚪 Cerrar sesión**.

@@ -8,11 +8,11 @@
 
 ## Qué es
 
-El ciclo de decisión sobre las guías docentes que redacta el profesorado del programa: aprobar, rechazar, escalar directamente a aprobada, y revocar una aprobación ya concedida. La redacción del contenido, la evaluación, la bibliografía y la planificación docente es tarea del profesorado -- se explica en el [manual de Profesor](../profesor/README.md), no aquí.
+El ciclo de decisión sobre las guías docentes que redacta el profesorado del programa: aprobar, rechazar, escalar directamente a aprobada, revocar una aprobación ya concedida y responder a las solicitudes de reapertura del profesorado. La redacción del contenido, la evaluación, la bibliografía y la planificación docente es tarea del profesorado -- se explica en el [manual de Profesor](../profesor/README.md), no aquí.
 
 ## Cómo llegar
 
-Desde la franja del programa, pulsar [**📄 Guías**](revisarYAprobarGuias.md#qué-muestra).
+Desde la franja del programa, pulsar [**📄 Guías**](revisarYAprobarGuias.md#qué-muestra). Las guías que esperan una decisión aparecen también en el bloque [**Pendientes de tu revisión**](entrarYVerLosProgramas.md#qué-muestra-inicio) de **Inicio**, con su botón **📂 Abrir**.
 
 ## Qué muestra
 
@@ -46,7 +46,7 @@ A continuación, la **barra de trabajo**, con el mismo fondo que la franja de pe
 
 - **En revisión**: [**✅ Aprobar**](revisarYAprobarGuias.md#aprobar) o [**❌ Rechazar**](revisarYAprobarGuias.md#rechazar).
 - **Borrador** o **Rechazada**: [**⏫ Escalar a aprobada**](revisarYAprobarGuias.md#escalar-a-aprobada).
-- **Aprobada**: [**↩️ Revocar aprobación**](revisarYAprobarGuias.md#revocar-una-aprobación).
+- **Aprobada**: [**↩️ Revocar aprobación**](revisarYAprobarGuias.md#revocar-una-aprobación). Si el profesorado ha pedido reabrirla, la barra no ofrece **↩️ Revocar aprobación**: la acción está en el recuadro de la [solicitud de reapertura](#responder-a-una-solicitud-de-reapertura), como **✅ Aceptar (reabrir la guía)**.
 - En cualquier estado, para ver el documento: [**👁️ Previsualizar**](../profesor/enviarPrevisualizarYDescargar.md#previsualizar-el-documento-oficial), o [**⬇️ Descargar PDF**](../profesor/enviarPrevisualizarYDescargar.md#descargar-el-pdf) si la guía está aprobada. La planificación docente se descarga aparte, con [**⬇️ Descargar planificación**](../profesor/planificacionDocenteYCronograma.md#descargar-la-planificación) en su sección.
 
 Justo debajo de la barra, el **Resumen de completitud**, con el rótulo a la izquierda y un criterio por línea a su derecha: si hay ítems sin guardar, si las ponderaciones de evaluación están completas y cuántas sesiones tiene la planificación docente frente al mínimo vigente de la asignatura (también en una guía ya aprobada, si el mínimo ha cambiado después) y si la convocatoria extraordinaria está concretada. Lo que falla aparece en rojo. Los ítems sin guardar sí impiden aprobar y escalar (ver [Aprobar](#aprobar)); el resto de criterios no lo impide, pero se avisa antes (ver [Aprobar con incumplimientos](#aprobar-con-incumplimientos)).
@@ -65,7 +65,7 @@ Tras **✅ Aprobar** o **⏫ Escalar a aprobada**, la guía sigue abierta y, sob
 
 </div>
 
-Pulsar **✅ Aprobar** en una guía **En revisión**. La guía pasa a **Aprobada** sin necesidad de comentario -- el documento oficial queda disponible para descargar en PDF. Desde ese momento el profesorado ya no puede editarla: si necesita corregir algo, se lo pedirá al director, que puede [revocar la aprobación](#revocar-una-aprobación).
+Pulsar **✅ Aprobar** en una guía **En revisión**. La guía pasa a **Aprobada** sin necesidad de comentario -- el documento oficial queda disponible para descargar en PDF. Desde ese momento el profesorado ya no puede editarla: si necesita corregir algo, se lo pedirá al director con una [solicitud de reapertura](#responder-a-una-solicitud-de-reapertura).
 
 Si la guía tiene ítems sin guardar (instrumentos, referencias o sesiones creados y no confirmados), no se puede aprobar ni escalar: aparece en rojo "La guía tiene ítems sin guardar: guárdalos como corrección o pide al profesor que los resuelva". Hay que guardarlos como [corrección excepcional](#corregir-el-contenido-excepcional) o pedir al profesorado que los resuelva.
 
@@ -116,11 +116,27 @@ Pulsar **⏫ Escalar a aprobada** en una guía **Borrador** o **Rechazada** que 
 
 </div>
 
-Pulsar **↩️ Revocar aprobación** en una guía **Aprobada** que necesita corregirse. Aparece un formulario con un campo de **Comentario** (opcional); al confirmar, la guía vuelve a **Borrador** y el comentario queda visible para el profesorado, igual que un rechazo. Es la forma de reabrir una guía aprobada cuando el profesorado detecta un error: mientras está aprobada, el profesorado no puede editarla. Tras revocar, la guía deja de tener PDF oficial hasta que se vuelva a aprobar.
+Pulsar **↩️ Revocar aprobación** en una guía **Aprobada** que necesita corregirse. Aparece un formulario con un campo de **Comentario** (opcional); al confirmar, la guía vuelve a **Borrador** y el comentario queda visible para el profesorado, igual que un rechazo. Es la forma de reabrir una guía aprobada por decisión propia; cuando es el profesorado quien detecta un error, lo normal es que lo pida con una [solicitud de reapertura](#responder-a-una-solicitud-de-reapertura), que se acepta o se deniega. Si hay una solicitud pendiente, revocar la cierra. Tras revocar, la guía deja de tener PDF oficial hasta que se vuelva a aprobar.
+
+## Responder a una solicitud de reapertura
+
+<div align=center>
+
+|![](/images/RUP/01-requisitos/03-detalle-casos-uso/abrirGuia/wireframe-revision-solicitud-reapertura.svg)
+|:-:
+
+</div>
+
+Con una guía **Aprobada**, el profesorado no puede editarla; si detecta un error, pide al director que la reabra con una solicitud de reapertura, explicando el motivo (ver el [manual de Profesor](../profesor/redactarLaGuia.md#solicitar-la-reapertura-de-una-guía-aprobada)). La solicitud aparece en el bloque **Pendientes de tu revisión** de **Inicio** como "Solicitud de reapertura" y, al abrir la guía, en un recuadro bajo la barra de trabajo: "📨 **Solicitud de reapertura pendiente** de *quien la pide*, el *fecha*", con el motivo entre comillas. Solo hay una pendiente por guía. Mientras está pendiente, la barra de trabajo no muestra **↩️ Revocar aprobación**. El recuadro tiene dos botones:
+
+- **✅ Aceptar (reabrir la guía)**: actúa en el acto, sin formulario ni comentario. La guía vuelve a **Borrador**, como al [revocar la aprobación](#revocar-una-aprobación), y sobre la ficha aparece en verde "✓ SOLICITUD ACEPTADA: GUÍA REABIERTA", con el estado anterior (**Aprobada**), el estado actual (**Borrador**), el comentario registrado "reabierta por solicitud de reapertura del profesorado" y el botón [**Volver a las guías**](revisarYAprobarGuias.md#qué-muestra). El profesorado ya puede corregirla y enviarla de nuevo a revisión.
+- **❌ Denegar**: lleva al formulario **Denegar solicitud de reapertura -- asignatura**, con el estado actual de la guía, **Solicitada por** (quién y cuándo), el motivo, el aviso "Si deniegas la solicitud, la guía sigue aprobada y el profesorado verá tu comentario." y el campo **Comentario (obligatorio)**, de 200 caracteres como máximo (con contador), que explica al profesorado por qué no se reabre. **❌ Denegar solicitud** muestra "✓ SOLICITUD DE REAPERTURA DENEGADA", con el estado anterior y el actual (**Aprobada** los dos), el comentario registrado y **Volver a las guías**; **Cancelar** vuelve a la guía sin cambiar nada. La guía sigue **Aprobada**, con su PDF. Si la solicitud ya no se puede responder (otra persona la respondió, la guía ya no está aprobada o el curso se cerró), el formulario no aparece: "⛔ No se puede denegar la solicitud de reapertura", con el estado actual, el motivo concreto y **Volver a la guía** en la cabecera.
+
+El profesorado ve la respuesta en su guía y en su **Inicio**. La solicitud pendiente se cierra sola en cuanto la guía deja de estar **Aprobada**, por el camino que sea: si el director [revoca la aprobación](#revocar-una-aprobación) por su cuenta, o la [corrige](#corregir-el-contenido-excepcional) y vuelve a **Borrador**, el profesorado ve "La guía se reabrió el *fecha* por revocación del director"; si la guía vuelve a **En revisión** porque Admin cambió quién la imparte, ve "Cerrada el *fecha*: la guía pasó a revisión por un cambio en el profesorado". Una solicitud cerrada no vuelve aunque la guía se apruebe otra vez: si hace falta, el profesorado pide otra. Todo queda en el historial de la guía, con el autor real de cada paso.
 
 ## Guías de cursos cerrados
 
-Las guías de un curso académico ya cerrado son de solo lectura para todos: al abrirlas aparece el aviso "🔒 Esta guía es de un curso académico cerrado: solo se puede consultar." y no hay botones de decisión (aprobar, rechazar, escalar, revocar) ni de corrección. Se pueden consultar, previsualizar y, si están aprobadas, descargar en PDF.
+Las guías de un curso académico ya cerrado son de solo lectura para todos: al abrirlas aparece el aviso "🔒 Esta guía es de un curso académico cerrado: solo se puede consultar." y no hay botones de decisión (aprobar, rechazar, escalar, revocar, responder a una solicitud de reapertura) ni de corrección. Se pueden consultar, previsualizar y, si están aprobadas, descargar en PDF.
 
 ## Guías de asignaturas que imparte el director
 

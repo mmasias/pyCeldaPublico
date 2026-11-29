@@ -10,6 +10,7 @@ package revocarAprobacionGuia as "revocarAprobacionGuia()" {
     rectangle #629EF9 RevocarAprobacionGuiaView
     rectangle #b5bd68 GuiaController
     rectangle #F2AC4E Guia
+    rectangle #F2AC4E SolicitudReapertura
     rectangle #F2AC4E HistorialCambio
     rectangle #F2AC4E GuiaRepository
 }
@@ -22,9 +23,13 @@ GuiaController --> Guia: <font size=8>revocarAprobacion() : boolean
 
 GuiaController --> HistorialCambio: <font size=8>registrar("estado", "Aprobada", "Borrador", comentario) : HistorialCambio
 
+GuiaController --> SolicitudReapertura: <font size=8>cerrarPorRevocacion(director, fecha) -- si hay una pendiente
+GuiaController --> HistorialCambio: <font size=8>registrar("solicitud_reapertura", "Pendiente", "CerradaPorRevocacion") -- si hay una pendiente
+
 GuiaController --> GuiaRepository: <font size=8>actualizar(guia) : Guia
 
 Guia -- HistorialCambio
+Guia -- SolicitudReapertura
 GuiaRepository -- Guia
 
 RevocarAprobacionGuiaView ..[#green]> GuiasDelProgramaSalida: <font size=8>aprobación revocada

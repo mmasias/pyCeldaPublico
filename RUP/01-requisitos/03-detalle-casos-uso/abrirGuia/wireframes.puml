@@ -253,8 +253,8 @@
         · Ana Pérez (Responsable · Imparte) | <b>Generación del PDF:</b> 10/9/2026, 11:20:00
     }
     ====
-    🔒 Esta guía está aprobada: no se puede editar. Si detectas un error, pide al director del programa que revoque la aprobación.
-    {[Descargar PDF]}
+    🔒 Esta guía está aprobada y no se puede editar. Si hay que corregir algo, usa "Solicitar reapertura".
+    {[Solicitar reapertura] | [Descargar PDF]}
     ====
     <b>Contenido</b>
     <b>Contenido aprobado en memoria</b>. La guía debe ser coherente con este.
@@ -426,6 +426,82 @@
     }
     ====
     <b>Evaluación</b>
+    ...
+}
+@endsalt
+
+@startsalt abrirGuia-wireframe-profesor-solicitud-denegada
+{
+    {+ Vista de Docente }
+    ====
+    {<b>Guía docente</b> | [Inicio] | [Mis programas] | [Mi perfil] | [Cerrar sesión]}
+    <b>GII · Programación I</b>
+    {
+        <b>Programa:</b> Grado en Ingeniería Informática | <b>Estado:</b> [ Aprobada ]
+        <b>Semestre:</b> 1 | <b>Creación:</b> 1/9/2026, 10:30:00
+        <b>Profesores:</b> | <b>Última modificación:</b> 10/9/2026, 11:20:00
+        · Ana Pérez (Responsable · Imparte) | <b>Generación del PDF:</b> 10/9/2026, 11:20:00
+    }
+    ====
+    🔒 Esta guía está aprobada y no se puede editar. Si hay que corregir algo, usa "Solicitar reapertura".
+    📨 <b>Solicitud de reapertura:</b> Denegada el 14/9/2026: La ponderación es la de la memoria vigente; el cambio se hará en el próximo curso
+    {[Solicitar reapertura] | [Descargar PDF]}
+    ====
+    <b>Contenido</b>
+    ...
+}
+@endsalt
+
+@startsalt abrirGuia-wireframe-revision-solicitud-reapertura
+{
+    {+ Vista de Dirección · GII }
+    ====
+    {<b>Grado en Ingeniería Informática</b> | [Inicio] | [Mis programas] | [Cerrar sesión]}
+    {[Vista general] | [<b>Guías</b>]}
+    {[Materias] | [Resultados de aprendizaje] | [Competencias] | [Metodologías] | [Actividades formativas] | [Asignaturas]}
+    ====
+    {Guías › <b>Programación I</b>}
+    {
+        <b>Semestre:</b> 1 | <b>Estado:</b> [ Aprobada ]
+        <b>Profesores:</b> | <b>Creación:</b> 1/9/2026, 10:30:00
+        · Ana Pérez (Responsable · Imparte) | <b>Última modificación:</b> 10/9/2026, 11:20:00
+         . | <b>Generación del PDF:</b> 10/9/2026, 11:20:00
+    }
+    {[Descargar PDF]}
+    {+
+        📨 <b>Solicitud de reapertura pendiente</b> de Ana Pérez, el 12/9/2026
+        <b>Motivo:</b> "La ponderación del examen final no coincide con la de la memoria"
+        {[<b>Aceptar (reabrir la guía)</b>] | [<b>Denegar</b>]}
+    }
+    {
+        <b>Resumen de completitud</b> | Sin ítems pendientes de guardar
+        . | Ponderaciones completas
+        . | Convocatoria extraordinaria concretada
+        . | <b>Planificación docente: 29 sesiones (mínimo 25)</b>
+    }
+    ====
+    <b>Contenido</b>
+    ...
+}
+@endsalt
+
+@startsalt abrirGuia-wireframe-profesor-aprobada-dirige
+{
+    {+ Vista de Docente }
+    ====
+    {<b>Guía docente</b> | [Inicio] | [Mis programas] | [Mi perfil] | [Cerrar sesión]}
+    <b>GII · Programación I</b>
+    {
+        <b>Programa:</b> Grado en Ingeniería Informática | <b>Estado:</b> [ Aprobada ]
+        <b>Semestre:</b> 1 | <b>Creación:</b> 1/9/2026, 10:30:00
+        <b>Profesores:</b> | <b>Última modificación:</b> 10/9/2026, 11:20:00
+        · Marta Ruiz (Responsable · Imparte) | <b>Generación del PDF:</b> 10/9/2026, 11:20:00
+    }
+    ====
+    🔒 Esta guía está aprobada. Como diriges el programa, puedes revocar la aprobación desde la vista de Dirección.
+    {[Descargar PDF]}
+    ====
+    <b>Contenido</b>
     ...
 }
 @endsalt

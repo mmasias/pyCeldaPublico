@@ -440,6 +440,22 @@ Unión N:M Guia-Profesor: profesorado de esa guía ese curso con sus papeles (co
 | `imparte` | Boolean | no | True | -- | -- | -- |
 | `es_responsable` | Boolean | no | True | -- | -- | -- |
 
+#### `solicitudes_reapertura`
+
+Solicitud del profesorado para que el DirectorPrograma revoque la aprobación de una guía, y su respuesta (#894).
+
+| columna | tipo | nulable | default | clave | dominio | nota |
+|---|---|---|---|---|---|---|
+| `id` | Integer | no | -- | PK | -- | -- |
+| `guia_id` | Integer | no | -- | FK -> guias.id | -- | -- |
+| `profesor_id` | Integer | no | -- | FK -> profesores.id | -- | -- |
+| `motivo` | String(200) | no | -- | -- | -- | -- |
+| `estado` | String(20) | no | 'Pendiente' | -- | {Pendiente, Aceptada, Denegada, CerradaPorRevocacion} | una sola Pendiente por guía (lo impone el router, #894) |
+| `fecha_solicitud` | DateTimeUTC | no | (runtime) | -- | -- | -- |
+| `director_programa_id` | Integer | sí | -- | FK -> directores_programa.id | -- | quien la acepta, la deniega o revoca la guía; NULL mientras está Pendiente |
+| `comentario_respuesta` | String(200) | sí | -- | -- | -- | solo si Denegada (obligatorio) |
+| `fecha_respuesta` | DateTimeUTC | sí | -- | -- | -- | -- |
+
 ### Personas y roles
 
 #### `profesores`

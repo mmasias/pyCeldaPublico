@@ -213,6 +213,17 @@ package "Guía docente" {
     imparte : Boolean
     es_responsable : Boolean
   }
+  class solicitudes_reapertura {
+    id : Integer <<PK>>
+    guia_id : Integer <<FK>>
+    profesor_id : Integer <<FK>>
+    motivo : String(200)
+    estado : String(20)
+    fecha_solicitud : DateTimeUTC
+    director_programa_id : Integer <<FK>>
+    comentario_respuesta : String(200)
+    fecha_respuesta : DateTimeUTC
+  }
 }
 
 package "Personas y roles" {
@@ -313,6 +324,9 @@ profesores }--o| universidades
 referencias_bibliograficas }--|| guias : bibliografía de
 resultados_aprendizaje }--|| programas : del plan de
 sesiones }--|| guias : planificación docente de
+solicitudes_reapertura }--|| guias : pide reabrir
+solicitudes_reapertura }--|| profesores : solicitada por
+solicitudes_reapertura }--o| directores_programa : respondida por
 sistemas_evaluacion }--|| materias : define
 
 @enduml

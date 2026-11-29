@@ -40,11 +40,12 @@ Traducción a clases de análisis del caso de uso [`revocarAprobacionGuia()`](/R
 
 **Responsabilidades:**
 - coordina la decisión de revisión en tres piezas: pide a la `Guia` que aplique su transición de estado, registra el `HistorialCambio` con el `comentario` recibido del actor (puede ir vacío) y persiste el agregado.
+- si la `Guia` tiene una `SolicitudReapertura` pendiente (issue [#894](https://github.com/mmasias/pyCelda/issues/894)), la cierra como `CerradaPorRevocacion` y registra ese paso en otra fila de `HistorialCambio` (`campo = "solicitud_reapertura"`), con la misma fecha.
 - no modela rama de fallo: la acción solo es alcanzable sobre una `Guia` `Aprobada`.
 
 **Colaboraciones:**
 - **Entrada:** `RevocarAprobacionGuiaView`.
-- **Salida:** `Guia`, `HistorialCambio`, `GuiaRepository`.
+- **Salida:** `Guia`, `SolicitudReapertura`, `HistorialCambio`, `GuiaRepository`.
 
 ## Clases de modelo
 
@@ -65,6 +66,11 @@ Traducción a clases de análisis del caso de uso [`revocarAprobacionGuia()`](/R
 
 **Colaboraciones:**
 - **Entrada:** `GuiaController` (registro); `Guia` (composición).
+
+### `SolicitudReapertura`
+
+**Responsabilidades:**
+- pasa de `Pendiente` a `CerradaPorRevocacion` (`cerrarPorRevocacion()`), guardando el director y la fecha (ver su [diagrama de estados](/RUP/00-modelo-del-dominio/estados-entidades/solicitudReapertura.puml)).
 
 ### `GuiaRepository`
 

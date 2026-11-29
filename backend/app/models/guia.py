@@ -31,6 +31,7 @@ if TYPE_CHECKING:
     from app.models.profesor import Profesor
     from app.models.referencia_bibliografica import ReferenciaBibliografica
     from app.models.sesion import Sesion
+    from app.models.solicitud_reapertura import SolicitudReapertura
 
 
 # issue #254: la transición Aprobada -> EnRevision que dispara el Admin al
@@ -65,12 +66,18 @@ ETIQUETAS_ROL_AUTOR = {
 # Issue #892: filas de estado que deja el Profesor al enviar y al retirar.
 COMENTARIO_ENVIO_PROFESOR = "enviada a revisión por el Profesor"
 COMENTARIO_RETIRADA_PROFESOR = "retirada de revisión por el Profesor"
+# Issue #894, punto 6: la fila de estado Aprobada -> Borrador de
+# aceptarSolicitudReapertura lleva este comentario fijo; así se distingue la
+# reapertura causada por la solicitud de una revocación por cuenta del
+# director (que lleva su comentario libre).
+COMENTARIO_REAPERTURA_ACEPTADA = "reabierta por solicitud de reapertura del profesorado"
 
 COMENTARIOS_RESERVADOS = (
     COMENTARIO_EDICION_PROFESOR,
     COMENTARIO_CORRECCION_DIRECTOR,
     COMENTARIO_ENVIO_PROFESOR,
     COMENTARIO_RETIRADA_PROFESOR,
+    COMENTARIO_REAPERTURA_ACEPTADA,
 )
 
 # Issue #892, punto 1: en estos estados la guía está congelada para el
@@ -96,9 +103,21 @@ MOTIVO_CONGELADA_EN_REVISION = (
     "La guía está en revisión: no se puede editar. Retírala de revisión para "
     "volver a editarla"
 )
+# Issue #904, punto 3: el aviso de la guía Aprobada para el profesor (y el
+# 409 de las pantallas de edición) depende de si ya hay una solicitud de
+# reapertura pendiente y de si quien la ve, además de impartirla, dirige el
+# programa. Mismos textos en frontend/src/guiaEditable.ts.
 MOTIVO_CONGELADA_APROBADA = (
-    "La guía está aprobada: no se puede editar. Si hay que corregirla, pide al "
-    "director del programa que revoque la aprobación"
+    "Esta guía está aprobada y no se puede editar. Si hay que corregir algo, "
+    'usa "Solicitar reapertura".'
+)
+MOTIVO_CONGELADA_APROBADA_CON_SOLICITUD = (
+    "Esta guía está aprobada y no se puede editar. Hay una solicitud de reapertura "
+    "pendiente de respuesta."
+)
+MOTIVO_CONGELADA_APROBADA_DIRIGE = (
+    "Esta guía está aprobada. Como diriges el programa, puedes revocar la "
+    "aprobación desde la vista de Dirección."
 )
 
 
@@ -304,6 +323,11 @@ class Guia(Base):
     )
     sesiones: Mapped[list["Sesion"]] = relationship(back_populates="guia")
     historial: Mapped[list["HistorialCambio"]] = relationship(back_populates="guia")
+    # Issue #894: solicitudes de reapertura del profesorado (una sola
+    # Pendiente a la vez).
+    solicitudes_reapertura: Mapped[list["SolicitudReapertura"]] = relationship(
+        back_populates="guia", order_by="SolicitudReapertura.id"
+    )
     asignatura_programa: Mapped["AsignaturaPrograma | None"] = relationship(
         back_populates="guias"
     )
@@ -446,9 +470,63 @@ class Guia(Base):
         # #731: si la guía volvió a Borrador porque el Profesor la editó, no
         # hay comentario del Director que mostrar (ni el de una revocación de
         # un ciclo anterior). #892: tampoco si la retiró él de revisión.
-        if _es_edicion_del_profesor(ultima) or ultima.autor_tipo == AUTOR_TIPO_PROFESOR:
+        # #894: ni si la reabrió el director aceptando la solicitud del
+        # profesorado (lo dice la marca de la solicitud, no un comentario).
+        if (
+            _es_edicion_del_profesor(ultima)
+            or ultima.autor_tipo == AUTOR_TIPO_PROFESOR
+            or ultima.comentario == COMENTARIO_REAPERTURA_ACEPTADA
+        ):
             return None
         return ultima.comentario
+
+    @property
+    def ultima_solicitud_reapertura(self) -> "SolicitudReapertura | None":
+        """Issue #894: la solicitud más reciente."""
+        if not self.solicitudes_reapertura:
+            return None
+        return max(self.solicitudes_reapertura, key=lambda s: s.id)
+
+    @property
+    def solicitud_reapertura_pendiente(self) -> "SolicitudReapertura | None":
+        ultima = self.ultima_solicitud_reapertura
+        return ultima if ultima is not None and ultima.pendiente else None
+
+    @property
+    def respuesta_reapertura_vigente(self) -> "SolicitudReapertura | None":
+        """Issue #894, punto 7 (y #904, punto 2): la última solicitud, si ya
+        está respondida y la guía sigue en el estado en que la dejó la
+        respuesta, sin otra transición de estado desde entonces (mismo
+        criterio que comentario_rechazo y comentario_revocacion, que se ven
+        mientras dura el estado). Es la marca de "Mis guías"."""
+        from app.models.solicitud_reapertura import ESTADO_GUIA_TRAS_RESPUESTA
+
+        ultima = self.ultima_solicitud_reapertura
+        if ultima is None or ultima.pendiente or ultima.fecha_respuesta is None:
+            return None
+        if self.estado not in ESTADO_GUIA_TRAS_RESPUESTA.get(ultima.estado, ()):
+            return None
+        posteriores = [
+            h
+            for h in self.historial
+            if h.campo == "estado" and h.fecha > ultima.fecha_respuesta
+        ]
+        return None if posteriores else ultima
+
+    @property
+    def solicitud_reapertura_visible(self) -> "SolicitudReapertura | None":
+        """Issue #904, punto 2: la línea de la solicitud en la ficha de la guía,
+        con la misma regla que "Mis guías": la pendiente, siempre; la
+        respondida, solo mientras esté vigente (respuesta_reapertura_vigente).
+
+        Punto 13 (criterio conservador): una pendiente de una guía de un curso
+        cerrado no se muestra -- nadie puede responderla ya y el profesor no
+        debe ver "pendiente de respuesta" para siempre. Se deja la fila como
+        está (no hay un estado final que describa "curso cerrado")."""
+        pendiente = self.solicitud_reapertura_pendiente
+        if pendiente is not None:
+            return pendiente if self.es_de_curso_activo() else None
+        return self.respuesta_reapertura_vigente
 
     def sincronizar_ponderaciones(
         self, ids_ponderaciones_final: list[int]
@@ -516,7 +594,18 @@ class Guia(Base):
             and self.curso_academico.estado == "Activo"
         )
 
-    def motivo_solo_lectura(self, como_director: bool) -> str | None:
+    def motivo_congelada_aprobada(self, dirige_programa: bool = False) -> str:
+        """Issue #904, punto 3: texto del aviso (y del 409) de una guía
+        Aprobada para quien la imparte."""
+        if dirige_programa:
+            return MOTIVO_CONGELADA_APROBADA_DIRIGE
+        if self.solicitud_reapertura_pendiente is not None:
+            return MOTIVO_CONGELADA_APROBADA_CON_SOLICITUD
+        return MOTIVO_CONGELADA_APROBADA
+
+    def motivo_solo_lectura(
+        self, como_director: bool, dirige_programa: bool = False
+    ) -> str | None:
         """Punto único (issue #892) que decide si la guía admite una escritura:
         None si la admite, o el motivo por el que no. Curso inactivo: nadie
         escribe. EnRevision y Aprobada: el Profesor no escribe; la corrección
@@ -527,7 +616,7 @@ class Guia(Base):
             if self.estado == "EnRevision":
                 return MOTIVO_CONGELADA_EN_REVISION
             if self.estado == "Aprobada":
-                return MOTIVO_CONGELADA_APROBADA
+                return self.motivo_congelada_aprobada(dirige_programa)
         return None
 
     def motivo_transicion_no_permitida(self, accion: str) -> str | None:

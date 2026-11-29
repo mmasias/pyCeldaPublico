@@ -1,0 +1,47 @@
+@startsalt denegarSolicitudReapertura-wireframe
+{
+    {+ Vista de Dirección · GII }
+    ====
+    {<b>Denegar solicitud de reapertura -- Programación I</b> | [Cancelar]}
+    <b>Programa:</b> GII -- Grado en Ingeniería Informática
+    <b>Estado actual:</b> [ Aprobada ]
+    <b>Solicitada por:</b> Ana Pérez, el 12/9/2026
+    <b>Motivo:</b> "La ponderación del examen final no coincide con la de la memoria"
+    Si deniegas la solicitud, la guía sigue aprobada y el profesorado verá tu comentario.
+    <b>Comentario (obligatorio):</b>
+    {+
+        "La ponderación es la de la memoria vigente; el cambio se hará en el próximo curso"
+        " "
+        " "
+    }
+    82 / 200
+    ====
+    {[<b>Denegar solicitud</b>] | [Cancelar]}
+}
+@endsalt
+
+@startsalt denegarSolicitudReapertura-wireframe-denegada
+{
+    {+ Vista de Dirección · GII }
+    ====
+    {<b>Denegar solicitud de reapertura -- Programación I</b>}
+    <b>Programa:</b> GII -- Grado en Ingeniería Informática
+    <color:green><b>✓ SOLICITUD DE REAPERTURA DENEGADA</b></color>
+    <b>Estado anterior:</b> [ Aprobada ]
+    <b>Estado actual:</b> [ Aprobada ]
+    <b>Comentario registrado:</b> "La ponderación es la de la memoria vigente; el cambio se hará en el próximo curso"
+    [Volver a las <b>guías</b>]
+}
+@endsalt
+
+@startsalt denegarSolicitudReapertura-wireframe-bloqueada
+{
+    {+ Vista de Dirección · GII }
+    ====
+    {<b>Denegar solicitud de reapertura -- Programación I</b> | [Volver a la <b>guía</b>]}
+    <b>Programa:</b> GII -- Grado en Ingeniería Informática
+    <color:red>⛔ No se puede denegar la solicitud de reapertura</color>
+    <b>Estado actual:</b> [ Borrador ]
+    La guía ya no está aprobada: no hay solicitud de reapertura que responder.
+}
+@endsalt

@@ -2,7 +2,13 @@
 {
     {<b>Inicio</b> | [Mis programas] | [Mi perfil] | [Cerrar sesión]}
     ====
-    <b>2 guías esperan tu revisión</b> como director(a) del Grado en Ingeniería Informática.
+    <b>Pendientes de tu revisión: 1 guía en revisión y 1 solicitud de reapertura</b>
+    {#
+    <b>Programa</b>                                   | <b>Asignatura</b>          | <b>Pendiente</b>                  | <b>Fecha</b>  | <b>Guía</b>
+    <u>Grado en Ingeniería Informática</u>            | Sistemas operativos        | Solicitud de reapertura           | 12/9/2026     | [Abrir]
+    .                                                 | .                          | <i>"Falta la práctica 4 en la planificación"</i> | . | .
+    <u>Grado en Ingeniería Informática</u>            | Bases de datos I           | En revisión                       | 13/9/2026     | [Abrir]
+    }
     {<b>Mis guías</b> | ^Semestre 1 (activo)^}
     4 guías: 1 rechazada, 1 en borrador, 1 en revisión, 1 aprobada
     {#
@@ -11,6 +17,15 @@
     Programación I                         | IYA003    | Grado en Ingeniería Informática    | I-s1      | Básica        | [ Borrador ]       | [Abrir]
     Estructuras de datos y algoritmos I    | IYA025    | Grado en Ingeniería Informática    | II-s1     | Obligatoria   | [ En revisión ]    | [Abrir]
     Ingeniería de Software I               | IYA038    | Grado en Ingeniería Informática    | III-s1    | Obligatoria   | [ Aprobada ]       | [Abrir]
+    .                                      | .         | .                                  | .         | .             | Denegada el 14/9/2026: La ponderación es la de la memoria vigente | .
     }
+}
+@endsalt
+
+@startsalt abrirInicio-wireframe-sin-pendientes
+{
+    {<b>Inicio</b> | [Mis programas] | [Cerrar sesión]}
+    ====
+    Nada pendiente de tu revisión
 }
 @endsalt

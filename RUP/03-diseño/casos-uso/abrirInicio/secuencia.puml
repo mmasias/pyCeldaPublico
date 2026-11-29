@@ -13,7 +13,18 @@ API --> Vista: 200 OK {rol, es_profesor, dirige_programas, ...}
 opt es_profesor
   Vista -> API: GET /api/v1/mis-asignaturas-programa
   note right of API: get_current_profesor_id_opcional -> [] si no hay fila\n(nunca 403); listar_impartidas_por + fusion con Guia
-  API --> Vista: 200 OK [AsignaturaProgramaParaProfesorResponse]
+  API --> Vista: 200 OK [AsignaturaProgramaParaProfesorResponse]\n(con respuesta_reapertura, issue #894)
+end
+
+opt dirige_programas (issue #894)
+  Vista -> API: GET /api/v1/pendientes-de-revision
+  note right of API
+    get_current_director_programa_id_opcional -> [] si no dirige nada;
+    guias EnRevision y con solicitud de reapertura pendiente,
+    curso activo de cada programa dirigido; primero las solicitudes,
+    despues las guias en revision, de la mas antigua a la mas reciente
+  end note
+  API --> Vista: 200 OK [PendienteRevisionResponse]
 end
 
 opt dirige_programas

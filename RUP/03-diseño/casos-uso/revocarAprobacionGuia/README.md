@@ -44,6 +44,7 @@ Bajada a diseño del caso de análisis [`revocarAprobacionGuia()`](/RUP/02-anali
 - **Mismo esqueleto que `rechazarGuia()`**: comentario opcional transportado en `RevocarAprobacionGuiaRequest` (Pydantic).
 - **Sin `alt` de negocio**: la acción solo es alcanzable sobre `Guia` `Aprobada` -- botón condicional de la Vista.
 - **Sin capa Service**: Router delgado -> Modelo/Repository.
+- **Cierre de la solicitud pendiente** (issue [#894](https://github.com/mmasias/pyCelda/issues/894)): `cerrar_solicitud_al_salir_de_aprobada()` (router) pasa la `SolicitudReapertura` pendiente a `CerradaPorRevocacion` con su fila de historial y la misma fecha que la de estado; no hace commit. Lo llaman `revocar_aprobacion_guia()` y `aplicar_transicion_por_correccion_del_director()` (corrección excepcional sobre una guía `Aprobada`). Sin solicitud pendiente, no hace nada.
 
 ## Referencias
 

@@ -1,0 +1,38 @@
+@startuml aceptarSolicitudReapertura-analisis
+skinparam linetype polyline
+
+left to right direction
+
+rectangle #CDEBA5 ":GUIA_ABIERTO" as GuiaAbierto
+rectangle #CDEBA5 ":GUIAS_DEL_PROGRAMA_ABIERTO" as GuiasDelProgramaSalida
+rectangle #CDEBA5 ":GUIA_ABIERTO" as GuiaAbiertoSalida
+
+package aceptarSolicitudReapertura as "aceptarSolicitudReapertura()" {
+    rectangle #629EF9 GuiaView
+    rectangle #b5bd68 GuiaController
+    rectangle #F2AC4E Guia
+    rectangle #F2AC4E SolicitudReapertura
+    rectangle #F2AC4E HistorialCambio
+    rectangle #F2AC4E GuiaRepository
+}
+
+GuiaAbierto --> GuiaView: <font size=8>aceptarSolicitudReapertura(guiaId)
+
+GuiaView --> GuiaController: <font size=8>aceptarSolicitudReapertura(guiaId) : Guia
+
+GuiaController --> Guia: <font size=8>admiteTransicion("revocarAprobacion") : boolean
+GuiaController --> Guia: <font size=8>solicitudReaperturaPendiente() : SolicitudReapertura
+GuiaController --> Guia: <font size=8>revocarAprobacion()
+GuiaController --> SolicitudReapertura: <font size=8>aceptar(director, fecha)
+GuiaController --> HistorialCambio: <font size=8>registrar("estado", "Aprobada", "Borrador", comentarioFijo) : HistorialCambio
+GuiaController --> HistorialCambio: <font size=8>registrar("solicitud_reapertura", "Pendiente", "Aceptada") : HistorialCambio
+GuiaController --> GuiaRepository: <font size=8>actualizar(guia) : Guia
+
+Guia -- SolicitudReapertura
+Guia -- HistorialCambio
+GuiaRepository -- Guia
+
+GuiaView ..[#green]> GuiasDelProgramaSalida: <font size=8>guía reabierta, volver a las guías
+GuiaView ..[#red]> GuiaAbiertoSalida: <font size=8>decisión no permitida
+
+@enduml

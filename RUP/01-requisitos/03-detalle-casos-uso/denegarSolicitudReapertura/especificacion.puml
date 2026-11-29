@@ -1,0 +1,62 @@
+@startuml denegarSolicitudReapertura
+
+skinparam linetype polyline
+
+state GUIA_ABIERTO
+state GUIAS_DEL_PROGRAMA_ABIERTOS_SALIDA as "GUIAS_DEL_PROGRAMA_ABIERTO"
+state GUIA_ABIERTO_SALIDA as "GUIA_ABIERTO"
+
+GUIA_ABIERTO -[#green]-> denegarSolicitudReapertura
+note on link
+<b>DirectorPrograma</b> solicita denegar la solicitud de reapertura de la Guia
+end note
+
+state denegarSolicitudReapertura as "denegarSolicitudReapertura()" {
+
+    state " " as IntroduciendoComentario
+    state c <<choice>>
+
+    [*] -[#green]-> IntroduciendoComentario
+    note on link
+    <b>Sistema</b> presenta el estado actual de la Guia, el solicitante, la fecha y el motivo de la solicitud
+    <b>Sistema</b> permite introducir comentario
+    <b>Sistema</b> permite solicitar denegar/cancelar
+    end note
+
+    IntroduciendoComentario -[#green]-> c
+    note on link
+    <b>DirectorPrograma</b> introduce comentario
+    <b>DirectorPrograma</b> solicita denegar
+    end note
+
+    c -[#green]-> [*]
+    note on link
+    [comentario informado, de 200 caracteres como máximo; Guia aprobada, de un curso académico activo, con solicitud pendiente]
+    <b>Sistema</b> presenta la solicitud denegada, con estado anterior, estado actual y comentario registrado
+    <b>Sistema</b> permite solicitar volver a las guías
+    <b>DirectorPrograma</b> solicita volver a las guías
+    end note
+
+    c -[#red]-> IntroduciendoComentario
+    note on link
+    [comentario vacío o de más de 200 caracteres, o Guia que ya no admite la respuesta]
+    <b>Sistema</b> presenta error
+    end note
+
+    IntroduciendoComentario -[#blue]-> [*]
+    note on link
+    <b>DirectorPrograma</b> solicita cancelar
+    end note
+}
+
+denegarSolicitudReapertura -[#green]-> GUIAS_DEL_PROGRAMA_ABIERTOS_SALIDA
+note on link
+SolicitudReapertura Pendiente -> Denegada; registra el comentario en HistorialCambio; la Guia sigue Aprobada
+end note
+
+denegarSolicitudReapertura -[#blue]-> GUIA_ABIERTO_SALIDA
+note on link
+<b>Sistema</b> presenta la Guia sin cambios
+end note
+
+@enduml

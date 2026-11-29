@@ -1,0 +1,36 @@
+@startuml denegarSolicitudReapertura-analisis
+skinparam linetype polyline
+
+left to right direction
+
+rectangle #CDEBA5 ":GUIA_ABIERTO" as GuiaAbierto
+rectangle #CDEBA5 ":GUIAS_DEL_PROGRAMA_ABIERTO" as GuiasDelProgramaSalida
+rectangle #CDEBA5 ":GUIA_ABIERTO" as GuiaAbiertoSalida
+
+package denegarSolicitudReapertura as "denegarSolicitudReapertura()" {
+    rectangle #629EF9 DenegarSolicitudReaperturaView
+    rectangle #b5bd68 GuiaController
+    rectangle #F2AC4E Guia
+    rectangle #F2AC4E SolicitudReapertura
+    rectangle #F2AC4E HistorialCambio
+    rectangle #F2AC4E GuiaRepository
+}
+
+GuiaAbierto --> DenegarSolicitudReaperturaView: <font size=8>denegarSolicitudReapertura(guiaId, comentario)
+
+DenegarSolicitudReaperturaView --> GuiaController: <font size=8>denegarSolicitudReapertura(guiaId, comentario) : SolicitudReapertura
+
+GuiaController --> Guia: <font size=8>admiteTransicion("revocarAprobacion") : boolean
+GuiaController --> Guia: <font size=8>solicitudReaperturaPendiente() : SolicitudReapertura
+GuiaController --> SolicitudReapertura: <font size=8>denegar(director, comentario, fecha)
+GuiaController --> HistorialCambio: <font size=8>registrar("solicitud_reapertura", "Pendiente", "Denegada", comentario) : HistorialCambio
+GuiaController --> GuiaRepository: <font size=8>actualizar(guia) : Guia
+
+Guia -- SolicitudReapertura
+Guia -- HistorialCambio
+GuiaRepository -- Guia
+
+DenegarSolicitudReaperturaView ..[#green]> GuiasDelProgramaSalida: <font size=8>solicitud denegada, volver a las guías
+DenegarSolicitudReaperturaView ..[#blue]> GuiaAbiertoSalida: <font size=8>cancelar, sin cambios
+
+@enduml

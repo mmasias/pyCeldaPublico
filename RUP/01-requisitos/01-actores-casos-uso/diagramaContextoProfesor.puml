@@ -156,4 +156,9 @@ GUIA_ABIERTO --> GUIA_ABIERTO : enviarGuiaARevision()
 ' la guia sigue abierta, ya editable
 GUIA_ABIERTO --> GUIA_ABIERTO : retirarGuiaDeRevision()
 
+' solicitarReaperturaGuia() (issue #894): con la guia Aprobada, el profesor pide al
+' director que la reabra. El formulario no es estado propio (mismo criterio que
+' rechazar/revocar): enviar y cancelar vuelven a la guia, que sigue Aprobada
+GUIA_ABIERTO --> GUIA_ABIERTO : solicitarReaperturaGuia()
+
 @enduml

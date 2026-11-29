@@ -35,6 +35,9 @@ A partir de aquí, resto del catálogo real de `DirectorPrograma` (L2-L6): 21 ca
 |[`escalarGuiaAAprobada()`](escalarGuiaAAprobada/README.md)|Ciclo de vida: `{Borrador,Rechazada} -> Aprobada`, comentario fijo sin pedir nada al actor -- misma familia que `aprobarGuia()`|
 |[`revocarAprobacionGuia()`](revocarAprobacionGuia/README.md)|Ciclo de vida: `Aprobada -> Borrador`, comentario opcional -- misma forma que `rechazarGuia()`|
 |[`retirarGuiaDeRevision()`](retirarGuiaDeRevision/README.md)|Ciclo de vida: `EnRevision -> Borrador` a manos del `Profesor`, para volver a editar; origen comprobado por la `Guia`|
+|[`solicitarReaperturaGuia()`](solicitarReaperturaGuia/README.md)|`Profesor` pide la reapertura de su `Guia` `Aprobada`: nace una `SolicitudReapertura` `Pendiente`; la `Guia` no cambia|
+|[`aceptarSolicitudReapertura()`](aceptarSolicitudReapertura/README.md)|Ciclo de vida: `Aprobada -> Borrador` (es revocar) y la solicitud a `Aceptada`, comentario fijo; sin pantalla propia|
+|[`denegarSolicitudReapertura()`](denegarSolicitudReapertura/README.md)|La solicitud a `Denegada` con comentario obligatorio; la `Guia` sigue `Aprobada` -- misma forma que `revocarAprobacionGuia()`|
 |[`notificarGuiasActualizadas()`](notificarGuiasActualizadas/README.md)|Self-loop sin ninguna clase de Modelo: notificación al `Admin`, mecanismo de infraestructura fuera del dominio|
 |[`descargarGuiaPDF()`](descargarGuiaPDF/README.md)|Único `<<choice>>` real del lote: bloquea si no hay PDF generado, salvaguarda estructural nunca disparada desde la interfaz. En la rama verde, `RenderizadorGuiaDocente` produce el PDF real (v1, [#218](https://github.com/mmasias/pyCelda/discussions/218))|
 |[`previsualizarGuia()`](previsualizarGuia/README.md)|Vista de solo lectura que renderiza la `Guia` con el formato de la guía docente oficial (mismo `RenderizadorGuiaDocente` que `descargarGuiaPDF()`, salida HTML); sin `<<choice>>`, aviso de borrador no oficial si no `Aprobada`|
@@ -202,3 +205,7 @@ Ninguna ficha nueva ni retirada: 130 carpetas con ficha. Rehecha: [`editarTextoS
 ## Guía congelada para el profesor (issue [#892](https://github.com/mmasias/pyCelda/issues/892))
 
 1 ficha nueva: 134 carpetas con ficha. [`retirarGuiaDeRevision()`](retirarGuiaDeRevision/README.md) (issue [#892](https://github.com/mmasias/pyCelda/issues/892)): el `Profesor` retira de revisión su guía `EnRevision` para volver a editarla.
+
+## Solicitud de reapertura de una guía aprobada (issue [#894](https://github.com/mmasias/pyCelda/issues/894))
+
+3 fichas nuevas: 137 carpetas con ficha. [`solicitarReaperturaGuia()`](solicitarReaperturaGuia/README.md) (`Profesor`), [`aceptarSolicitudReapertura()`](aceptarSolicitudReapertura/README.md) y [`denegarSolicitudReapertura()`](denegarSolicitudReapertura/README.md) (`DirectorPrograma`), sobre la entidad nueva `SolicitudReapertura`. Retocadas: [`revocarAprobacionGuia()`](revocarAprobacionGuia/README.md) (cierra la solicitud pendiente), [`abrirGuia()`](abrirGuia/README.md) y [`abrirInicio()`](abrirInicio/README.md).

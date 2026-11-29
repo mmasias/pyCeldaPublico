@@ -131,6 +131,8 @@ PROGRAMAS_ABIERTO --> INICIO_ABIERTO : abrirInicio()
 ' GUIA_ABIERTO --> ASIGNATURAS_PROGRAMA_ABIERTO mas abajo, no el por-programa
 ' admin-like de PROGRAMA_ABIERTO. El "tercer punto de extension" de #103 queda
 ' subsumido en abrirInicio() (discussion #274).
+' abrirGuia() desde INICIO_ABIERTO es tambien el enlace "Abrir" del bloque "Pendientes
+' de tu revision" (issue #894): abre la guia en la vista de Direccion
 INICIO_ABIERTO --> ASIGNATURAS_PROGRAMA_ABIERTO : abrirAsignaturasPrograma()
 INICIO_ABIERTO --> GUIA_ABIERTO : abrirGuia()
 
@@ -282,6 +284,14 @@ GUIA_ABIERTO --> GUIA_ABIERTO : escalarGuiaAAprobada()
 ' revocarAprobacionGuia(): cuarta decision de la misma familia que aprobar/rechazar/
 ' escalar -- mismo patron, abre la guia antes de decidir, no self-loop de listado
 GUIA_ABIERTO --> GUIAS_DEL_PROGRAMA_ABIERTO : revocarAprobacionGuia()
+
+' aceptarSolicitudReapertura() / denegarSolicitudReapertura() (issue #894): respuesta a
+' la solicitud de reapertura pendiente, desde el recuadro de la guia Aprobada. Misma
+' familia y misma salida que aprobar (aceptar: resultado y volver a las guias) y que
+' revocar (denegar: formulario propio, no estado). Se llega tambien desde el bloque
+' "Pendientes de tu revision" de INICIO_ABIERTO (INICIO_ABIERTO --> GUIA_ABIERTO, arriba)
+GUIA_ABIERTO --> GUIAS_DEL_PROGRAMA_ABIERTO : aceptarSolicitudReapertura()
+GUIA_ABIERTO --> GUIAS_DEL_PROGRAMA_ABIERTO : denegarSolicitudReapertura()
 
 ' editarSemestreGuia() retirado (#743, #782): la Guia no cambia de semestre; la referencia
 ' es la memoria del Programa (AsignaturaPrograma.semestreDefault)
