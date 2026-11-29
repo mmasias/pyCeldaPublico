@@ -63,7 +63,7 @@ Ninguna de estas columnas tiene `CHECK` ni tabla de catálogo en el esquema -- e
 |---|---|---|
 | `guias.programa_id` | `guia.asignatura_programa.materia.programa_id` | ver arriba, FK lógicas |
 | `directores_programa.email` | `profesor.email` (el dominio modela `DirectorPrograma -\|> Profesor`) | esta tabla no reproduce la herencia como joined-table inheritance -- solo resuelve el email de sesión contra "es DirectorPrograma" o "es Profesor" de forma independiente ([#62](https://github.com/mmasias/pyCelda/issues/62)) |
-| `historial_cambios.valor_anterior` / `valor_nuevo` (`String(50)`) | un resumen del valor real | para `campo="contenido"` el temario completo no cabe ni interesa en la auditoría -- el detalle vive en `guias.contenido` ([discussion #191](https://github.com/mmasias/pyCelda/discussions/191)) |
+| `historial_cambios.valor_anterior` / `valor_nuevo` (`String(50)`) | un resumen del valor real | para `campo="contenido"` el temario completo no cabe ni interesa en la auditoría -- el detalle vive en `guias.contenido` ([discussion #191](https://github.com/mmasias/pyCelda/discussions/191)). **Excepción:** en las filas de corrección del contrato (`campo="correccion_contrato"`, [#893](https://github.com/mmasias/pyCelda/issues/893)) se guardan **completos**, aunque pasen de 50 caracteres (p. ej. unos requisitos previos, que son `Text`): son la prueba de la corrección y SQLite no impone la longitud declarada. Si algún día la BD la impusiera, haría falta cambio de esquema. Auditoría los muestra recortados con "Ver completo" ([#900](https://github.com/mmasias/pyCelda/issues/900), punto 8) |
 
 ### Inconsistencias de declaración (no de comportamiento)
 
@@ -185,7 +185,7 @@ Concreción de una asignatura en el plan de un programa (clase de asociación (P
 | `ects` | Numeric(4, 1) | no | -- | -- | -- | -- |
 | `semestre_default` | Integer | no | -- | -- | -- | -- |
 | `contenido` | Text | no | '' | -- | -- | semilla del temario al nacer la Guia (discussion #191) |
-| `requisitos_previos` | Text | sí | -- | -- | -- | texto plano; render en vivo de la guía (sección 2) y editable por DirectorPrograma en editarAsignaturaPrograma; NULL normaliza la familia "No aplica" en el backfill; congelado retroactivo compartido con RA en #219 (discussion #259, ítem 2 de #217) |
+| `requisitos_previos` | Text | sí | -- | -- | -- | texto plano; render en vivo de la guía (sección 2) y editable por DirectorPrograma en editarAsignaturaPrograma; NULL normaliza la familia "No aplica" en el backfill; dato de la memoria: no se congela al aprobar, su edición es una corrección (#893, cierra #219; discussion #259, ítem 2 de #217) |
 | `sesiones_minimas` | Integer | no | 25 | -- | 0-100 (validado en el router) | mínimo de Sesion vinculadas para enviar la Guia a revisión (regla c3, discussion #206); config editable por Admin y DirectorPrograma; la Guia lo lee en vivo (#808) |
 | `estado` | String(20) | no | 'Activo' | -- | {Activo, Extinguido} | el modelo de dominio lo describe como Vigente/Extinguido; el código nace 'Activo' |
 
@@ -424,8 +424,8 @@ Auditoría de cambios de estado y de contenido de una guía.
 | `autor_id` | Integer | no | -- | -- | -- | FK lógica polimórfica (Profesor | DirectorPrograma | Admin); sin FK física; la tabla la dice autor_tipo |
 | `autor_tipo` | String(20) | no | -- | -- | {profesor, director_programa, admin} | de qué tabla sale autor_id (#838, esquema 10); admin va con autor_id = 0 |
 | `campo` | String(50) | no | -- | -- | {estado, contenido} | -- |
-| `valor_anterior` | String(50) | no | -- | -- | -- | resumen del valor, no el texto completo |
-| `valor_nuevo` | String(50) | no | -- | -- | -- | resumen del valor, no el texto completo |
+| `valor_anterior` | String(50) | no | -- | -- | -- | resumen del valor; completo en las correcciones del contrato (campo correccion_contrato, #893): SQLite no impone la longitud |
+| `valor_nuevo` | String(50) | no | -- | -- | -- | resumen del valor; completo en las correcciones del contrato (campo correccion_contrato, #893): SQLite no impone la longitud |
 | `comentario` | String(200) | sí | -- | -- | -- | -- |
 | `fecha` | DateTimeUTC | no | (runtime) | -- | -- | -- |
 

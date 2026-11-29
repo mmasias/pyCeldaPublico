@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy.orm import Session
 
 from app.core.auth import (
@@ -8,6 +8,13 @@ from app.core.auth import (
     require_admin,
 )
 from app.core.database import get_db
+from app.models.correccion_memoria import (
+    AUTOR_ADMIN,
+    cambio,
+    corregir_memoria,
+    guias_de_programa,
+    respuesta_simulada,
+)
 from app.models.programa import Programa
 from app.repositories.asignatura_programa import AsignaturaProgramaRepository
 from app.repositories.programa import ProgramaRepository
@@ -125,6 +132,7 @@ def obtener_programa_admin(
 def editar_programa(
     programa_id: int,
     datos: ProgramaUpdate,
+    simular: bool = Query(False),
     db: Session = Depends(get_db),
     _email: str = Depends(require_admin),
 ) -> ProgramaResponse:
@@ -132,6 +140,15 @@ def editar_programa(
     programa = repo.obtener(programa_id)
     if programa is None:
         raise HTTPException(status_code=404, detail="Programa no encontrado")
+    # Issue #893: el nombre de la titulación lo pintan todas sus guías.
+    impacto = corregir_memoria(
+        db,
+        [(guias_de_programa(programa.id), cambio("Nombre", "Titulación", programa.nombre, datos.nombre))],
+        *AUTOR_ADMIN,
+        simular,
+    )
+    if simular:
+        return respuesta_simulada(impacto)
     programa.actualizar(datos.nombre)
     return ProgramaResponse.desde_programa(repo.actualizar(programa))
 

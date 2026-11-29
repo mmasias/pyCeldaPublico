@@ -15,27 +15,26 @@ state eliminarActividadFormativa as "eliminarActividadFormativa()" {
     state " " as ConfirmandoEliminacion
     state c <<choice>>
 
-    [*] -[#green]-> ConfirmandoEliminacion
-    note on link
-    <b>Sistema</b> presenta código y nombre de la actividad formativa y advertencia de eliminación
-    <b>Sistema</b> permite solicitar confirmar/cancelar eliminación
-    end note
+    [*] -[#green]-> c
 
-    ConfirmandoEliminacion -[#green]-> c
-    note on link
-    <b>Admin / DirectorPrograma</b> solicita confirmar eliminación
-    end note
-
-    c -[#green]-> [*]
+    c -[#green]-> ConfirmandoEliminacion
     note on link
     [sin horas en ninguna Materia ni AsignaturaPrograma del Programa]
-    <b>Sistema</b> retira la actividad formativa de las Materias y AsignaturaPrograma, donde está a 0 horas
+    <b>Sistema</b> presenta código y nombre de la actividad formativa y advertencia de eliminación
+    <b>Sistema</b> avisa, si alguna guía muestra la actividad, de cuántas guías corrige el cambio, cuántas están aprobadas y cuáles son
+    <b>Sistema</b> permite solicitar confirmar/cancelar eliminación
     end note
 
     c -[#red]-> [*]
     note on link
     [con horas en alguna Materia o en alguna de sus AsignaturaPrograma]
     <b>Sistema</b> presenta mensaje de bloqueo con las Materias en las que está en uso
+    end note
+
+    ConfirmandoEliminacion -[#green]-> [*]
+    note on link
+    <b>Admin / DirectorPrograma</b> solicita confirmar eliminación
+    <b>Sistema</b> retira la actividad formativa de las Materias y AsignaturaPrograma, donde está a 0 horas
     end note
 
     ConfirmandoEliminacion -[#blue]-> [*]

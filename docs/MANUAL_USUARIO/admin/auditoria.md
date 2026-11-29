@@ -32,6 +32,7 @@ Cada fila es un cambio en una guía. Los tipos de cambio (columna **Campo**) son
 - **Planificación docente**: crear, editar, duplicar o generar las sesiones.
 - **Ponderaciones de evaluación**: altas y bajas de ponderaciones, y la edición de un instrumento ya incluido en la guía (descripción y peso antes y después; si cambia el sistema de evaluación, el comentario lo indica, p. ej. "sistema: Evaluación continua -> Evaluación final").
 - **Referencias bibliográficas**: altas y bajas de referencias.
+- **Corrección del contrato**: un director o Admin corrigió un dato de la memoria que la guía aprobada muestra (por ejemplo, los ECTS de la asignatura o la descripción de un resultado de aprendizaje; ver [Datos de la memoria: el aviso al guardar](README.md#datos-de-la-memoria-el-aviso-al-guardar)). **Cambio** muestra el valor anterior y el nuevo (si son largos, recortados, con **Ver completo** para leerlos enteros), y **Comentario** qué dato cambió y de qué elemento (por ejemplo, "ECTS · Asignatura Programación I" o "Horas · Clases expositivas"). Solo reciben esta fila las guías aprobadas; una corrección que alcanza varias deja una fila en cada una. La guía no cambia de estado.
 
 ## Filtro
 

@@ -873,7 +873,8 @@ def descargar_guia_pdf(
     # Render real de la plantilla oficial desde la fila Guia (v1, discussion
     # #218): re-render en cada descarga, sin almacenar bytes (D3). El temario
     # es Guia.contenido, NO guia.asignatura_programa.contenido (#191); los RA se
-    # leen en vivo de guia.asignatura_programa (P1 = B, deuda en #219).
+    # leen en vivo de guia.asignatura_programa (P1 = B; dato de la memoria,
+    # #893 cierra #219).
     return Response(
         content=render_pdf(guia, db), media_type="application/pdf"
     )

@@ -31,6 +31,8 @@ state crearActividadFormativa as "crearActividadFormativa()" {
     c -[#green]-> [*]
     note on link
     [código no usado por otra actividad formativa del Programa, sin distinguir mayúsculas]
+    <b>Sistema</b> avisa, si alguna guía del Programa la mostrará, de cuántas guías corrige el cambio, cuántas están aprobadas y cuáles son
+    <b>Admin / DirectorPrograma</b> confirma la corrección, si se avisó
     <b>Sistema</b> añade la actividad formativa, a 0 horas, a cada Materia y AsignaturaPrograma del Programa
     end note
 

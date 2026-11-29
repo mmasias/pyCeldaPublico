@@ -28,6 +28,8 @@ state editarSistemaEvaluacion as "editarSistemaEvaluacion()" {
     <b>Admin</b> introduce ponderación mínima
     <b>Admin</b> introduce ponderación máxima
     <b>Admin</b> solicita guardar
+    <b>Sistema</b> avisa, si alguna guía muestra el dato, de cuántas guías corrige el cambio, cuántas están aprobadas y cuáles son
+    <b>Admin</b> confirma la corrección, si se avisó
     end note
 }
 

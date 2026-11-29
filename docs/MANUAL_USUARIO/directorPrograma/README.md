@@ -29,6 +29,22 @@ Para el mapa completo de qué depende de qué y quién gestiona cada bloque del 
 
 Las imágenes de cada capítulo no son capturas reales: son los esquemas de diseño de cada pantalla; los datos son de ejemplo y el aspecto real cambia. Debajo de cada una, un enlace abre esa pantalla en el prototipo navegable.
 
+## Datos de la memoria: el aviso al guardar
+
+Los datos de la asignatura que salen en la guía (nombre, carácter, ECTS, curso, idioma, requisitos previos), sus resultados de aprendizaje y metodologías, las horas de sus actividades formativas, el catálogo de actividades formativas del programa (dar una de alta o de baja también cambia la tabla de horas de las guías), la presencialidad de la materia y los sistemas de evaluación forman parte de la **memoria** verificada del programa: son el contrato con ANECA y las guías los muestran tal como están en cada momento.
+
+La memoria no cambia de un curso a otro, así que editar uno de esos datos solo sirve para **corregir un error de carga**. La corrección llega a todas las guías que muestran ese dato: también a las aprobadas y a las de cursos ya cerrados. Por eso, antes de guardar, si el cambio alcanza alguna guía se abre una ventana con este aviso:
+
+> Este dato pertenece a la memoria. Cambiarlo corrige 3 guías, 1 de ellas aprobada.
+
+El número cuenta las guías que muestran el dato, de todos los cursos, y dice cuántas de ellas están aprobadas ("corrige 1 guía, que está aprobada", "corrige 4 guías, 2 de ellas aprobadas", "corrige 2 guías, ninguna aprobada"). Debajo, **Ver las N guías** (o **Ver la guía**, si es una) despliega la lista de esas guías (las aprobadas primero), con su asignatura, su curso académico y su estado; cada una se abre en una pestaña nueva, así que el formulario sigue como estaba. Con **Guardar** se guarda; con **Cancelar** (o la tecla Escape) se vuelve al formulario sin guardar nada. Si ninguna guía muestra el dato (o lo guardado no cambia nada de lo que se ve en la guía), se guarda sin aviso.
+
+Dos casos lo muestran de otra forma: al **importar las horas de otra asignatura**, la misma ventana avisa primero de que se reemplazan todas las horas y después de las guías que corrige; y al **desasociar un resultado de aprendizaje o una metodología**, el aviso aparece en la propia pantalla de confirmación de la desasociación, sin ventana aparte.
+
+Las guías no cambian de estado: una guía aprobada sigue aprobada, ya con el dato corregido, y su historial registra la corrección a nombre de quien la hizo, con el valor anterior y el nuevo.
+
+Si lo que hay que cambiar no es un error de carga sino la memoria misma (una modificación aprobada del plan de estudios), no se edita: será una versión nueva del programa, que esta versión de pyCelda todavía no gestiona.
+
 ## Índice
 
 1. [Entrar y ver los programas](entrarYVerLosProgramas.md)

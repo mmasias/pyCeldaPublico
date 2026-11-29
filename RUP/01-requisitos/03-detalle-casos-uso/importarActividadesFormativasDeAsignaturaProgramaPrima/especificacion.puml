@@ -34,7 +34,8 @@ state importarActividadesFormativasDeAsignaturaProgramaPrima as "importarActivid
     note on link
     <b>DirectorPrograma</b> selecciona la prima origen
     <b>DirectorPrograma</b> solicita importar
-    <b>DirectorPrograma</b> confirma el reemplazo total
+    <b>Sistema</b> avisa del reemplazo total y, si alguna guía muestra las horas, de cuántas guías corrige el cambio, cuántas están aprobadas y cuáles son
+    <b>DirectorPrograma</b> confirma
     end note
 }
 

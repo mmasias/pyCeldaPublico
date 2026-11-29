@@ -17,6 +17,7 @@ state desasociarMetodologiaDocenteAsignaturaPrograma as "desasociarMetodologiaDo
     [*] -[#green]-> ConfirmandoDesasociacion
     note on link
     <b>Sistema</b> presenta información de la asociación y advertencia si es la única MetodologiaDocente de la AsignaturaPrograma
+    <b>Sistema</b> avisa, si alguna guía muestra la asociación, de cuántas guías corrige el cambio, cuántas están aprobadas y cuáles son
     <b>Sistema</b> permite solicitar confirmar/cancelar desasociación
     end note
 

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy.orm import Session
 
 from app.core.auth import (
@@ -6,6 +6,14 @@ from app.core.auth import (
     get_current_director_programa_id_opcional,
 )
 from app.core.database import get_db
+from app.models.correccion_memoria import (
+    autor_memoria,
+    cambio,
+    corregir_memoria,
+    etiqueta_resultado,
+    guias_de_resultado_aprendizaje,
+    respuesta_simulada,
+)
 from app.models.programa import Programa
 from app.repositories.programa import ProgramaRepository
 from app.repositories.resultado_aprendizaje import ResultadoAprendizajeRepository
@@ -133,6 +141,7 @@ def crear_resultado_aprendizaje(
 def editar_resultado_aprendizaje(
     resultado_aprendizaje_id: int,
     datos: ResultadoAprendizajeUpdate,
+    simular: bool = Query(False),
     db: Session = Depends(get_db),
     director_programa_id: int | None = Depends(get_current_director_programa_id_opcional),
     admin_email: str | None = Depends(get_current_admin_email_opcional),
@@ -140,6 +149,23 @@ def editar_resultado_aprendizaje(
     resultado = _verificar_resultado_del_director(
         db, resultado_aprendizaje_id, director_programa_id, admin_email
     )
+    # Issue #893: corregir el código o la descripción de un RA corrige las
+    # guías de las asignaturas que lo tienen asociado. El tipo no se pinta.
+    etiqueta = etiqueta_resultado(resultado)
+    impacto = corregir_memoria(
+        db,
+        [
+            (
+                guias_de_resultado_aprendizaje(resultado.id),
+                cambio("Código", etiqueta, resultado.codigo, datos.codigo)
+                + cambio("Descripción", etiqueta, resultado.descripcion, datos.descripcion),
+            )
+        ],
+        *autor_memoria(admin_email, director_programa_id),
+        simular,
+    )
+    if simular:
+        return respuesta_simulada(impacto)
     resultado.actualizar(datos.codigo, datos.tipo, datos.descripcion)
     return ResultadoAprendizajeRepository(db).actualizar(resultado)
 

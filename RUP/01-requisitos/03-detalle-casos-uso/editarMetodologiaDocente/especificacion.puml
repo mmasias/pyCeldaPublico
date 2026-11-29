@@ -26,6 +26,8 @@ state editarMetodologiaDocente as "editarMetodologiaDocente()" {
     <b>Admin / DirectorPrograma</b> introduce código
     <b>Admin / DirectorPrograma</b> introduce descripción
     <b>Admin / DirectorPrograma</b> solicita guardar
+    <b>Sistema</b> avisa, si alguna guía muestra el dato, de cuántas guías corrige el cambio, cuántas están aprobadas y cuáles son
+    <b>Admin / DirectorPrograma</b> confirma la corrección, si se avisó
     end note
 
     c -[#green]-> [*]

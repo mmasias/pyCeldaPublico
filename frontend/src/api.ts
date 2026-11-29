@@ -215,6 +215,106 @@ async function del(ruta: string): Promise<void> {
   await enviar<void>("DELETE", ruta);
 }
 
+// Issue #893: los datos de la memoria (asignatura, resultados de aprendizaje,
+// metodologías, actividades formativas, sistemas de evaluación, titulación)
+// son el contrato con ANECA y la guía los lee en vivo. Editarlos es corregir
+// un error de carga y llega a todas las guías que los pintan, aprobadas y de
+// cursos cerrados incluidas. Antes de guardar, la misma petición con
+// ?simular=1 dice cuántas guías corrige (N), cuántas están aprobadas (M),
+// cuáles son y el texto del aviso; si N > 0, se pide confirmación en la
+// ventana propia (#900, punto 2). Si N es 0, se guarda sin aviso.
+export interface GuiaAfectadaMemoria {
+  id: number;
+  asignatura: string;
+  curso_academico: string;
+  estado: string;
+  programa_id: number | null;
+}
+
+export interface ImpactoMemoria {
+  guias: number;
+  aprobadas: number;
+  /** Texto del aviso con concordancia (#900, punto 4); lo genera el backend. */
+  aviso: string;
+  /** Guías afectadas, aprobadas primero. */
+  lista: GuiaAfectadaMemoria[];
+}
+
+/** El usuario no confirmó la corrección: no se ha guardado nada. Las
+ * pantallas la tratan como una vuelta al formulario, no como un error. */
+export class CorreccionCancelada extends Error {
+  constructor() {
+    super("Corrección cancelada: no se ha guardado nada");
+  }
+}
+
+/** Lo que muestra la ventana de confirmación: el aviso de la memoria y,
+ * delante, un texto propio de la acción si lo tiene (p. ej. el reemplazo
+ * total al importar horas de una prima, #900, punto 3). */
+export interface PeticionConfirmacionMemoria {
+  impacto: ImpactoMemoria;
+  preambulo?: string;
+}
+
+type ConfirmadorMemoria = (peticion: PeticionConfirmacionMemoria) => Promise<boolean>;
+
+let confirmadorMemoria: ConfirmadorMemoria | null = null;
+
+/** La ventana de confirmación (components/ConfirmacionMemoria), montada una
+ * sola vez en la aplicación, se registra aquí al montarse. */
+export function registrarConfirmadorMemoria(confirmador: ConfirmadorMemoria | null): void {
+  confirmadorMemoria = confirmador;
+}
+
+function confirmarCorreccionMemoria(peticion: PeticionConfirmacionMemoria): Promise<boolean> {
+  if (confirmadorMemoria !== null) return confirmadorMemoria(peticion);
+  // Sin la ventana montada (no debería pasar en una ruta con sesión): el
+  // diálogo del navegador, con el mismo texto.
+  return Promise.resolve(
+    window.confirm([peticion.preambulo, peticion.impacto.aviso].filter(Boolean).join("\n\n")),
+  );
+}
+
+async function simularCorreccionMemoria(
+  metodo: "POST" | "PUT" | "DELETE",
+  ruta: string,
+  cuerpo?: unknown,
+): Promise<ImpactoMemoria> {
+  // Sin pasar por enviar(): la consulta previa no escribe, así que ni
+  // descarta las guías recientes ni emite EVENTO_ESCRITURA.
+  const separador = ruta.includes("?") ? "&" : "?";
+  const res = await fetch(`${API_BASE}${ruta}${separador}simular=1`, {
+    method: metodo,
+    credentials: "include",
+    headers: cuerpo !== undefined ? { "Content-Type": "application/json" } : undefined,
+    body: cuerpo !== undefined ? JSON.stringify(cuerpo) : undefined,
+  });
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { detail?: unknown } | null;
+    throw new ApiError(res.status, mensajeDeError(body?.detail, res.status));
+  }
+  return (await res.json()) as ImpactoMemoria;
+}
+
+/** Consulta previa, pide confirmación si hace falta y guarda. Con
+ * `preambulo`, la ventana sale siempre (también con N = 0), porque la acción
+ * ya pedía confirmación por sí misma: una sola ventana con los dos avisos. */
+async function conAvisoMemoria<T>(
+  metodo: "POST" | "PUT" | "DELETE",
+  ruta: string,
+  cuerpo?: unknown,
+  preambulo?: string,
+): Promise<T> {
+  const impacto = await simularCorreccionMemoria(metodo, ruta, cuerpo);
+  if (
+    (impacto.guias > 0 || preambulo !== undefined) &&
+    !(await confirmarCorreccionMemoria({ impacto, preambulo }))
+  ) {
+    throw new CorreccionCancelada();
+  }
+  return enviar<T>(metodo, ruta, cuerpo);
+}
+
 // #740, puntos 2 y 20: en una pantalla de la guía, la página, su cabecera, el
 // aviso de estado y la línea de la asignatura piden la guía cada uno por su
 // cuenta (la planificación docente, tres veces en cada carga). Las peticiones
@@ -537,7 +637,7 @@ export async function editarSistemaEvaluacion(
   sistemaEvaluacionId: number,
   datos: SistemaEvaluacionUpdate,
 ): Promise<SistemaEvaluacionResponse> {
-  return put<SistemaEvaluacionResponse>(
+  return conAvisoMemoria<SistemaEvaluacionResponse>("PUT",
     `/api/v1/sistemas-evaluacion/${sistemaEvaluacionId}`,
     datos,
   );
@@ -984,7 +1084,7 @@ export async function editarActividadesFormativasMateria(
   materiaId: number,
   actividades: ActividadFormativaMateriaItem[],
 ): Promise<ActividadFormativaMateriaResponse[]> {
-  return put<ActividadFormativaMateriaResponse[]>(
+  return conAvisoMemoria<ActividadFormativaMateriaResponse[]>("PUT",
     `/api/v1/materias/${materiaId}/actividades-formativas`,
     { actividades },
   );
@@ -1022,7 +1122,7 @@ export async function editarActividadesFormativasMateriaAdmin(
   materiaId: number,
   actividades: ActividadFormativaMateriaItem[],
 ): Promise<ActividadFormativaMateriaResponse[]> {
-  return put<ActividadFormativaMateriaResponse[]>(
+  return conAvisoMemoria<ActividadFormativaMateriaResponse[]>("PUT",
     `/api/v1/admin/materias/${materiaId}/actividades-formativas`,
     { actividades },
   );
@@ -1070,7 +1170,7 @@ export async function editarAsociacionMetodologiaDocenteMateriaAdmin(
   metodologiaDocenteId: number,
   descripcionPropia: string,
 ): Promise<MetodologiaMateriaResponse> {
-  return put<MetodologiaMateriaResponse>(
+  return conAvisoMemoria<MetodologiaMateriaResponse>("PUT",
     `/api/v1/admin/materias/${materiaId}/metodologias-docentes/${metodologiaDocenteId}`,
     { descripcion_propia: descripcionPropia },
   );
@@ -1169,7 +1269,7 @@ export async function editarResultadoAprendizaje(
   resultadoId: number,
   datos: ResultadoAprendizajeUpdate,
 ): Promise<ResultadoAprendizajeResponse> {
-  return put<ResultadoAprendizajeResponse>(
+  return conAvisoMemoria<ResultadoAprendizajeResponse>("PUT",
     `/api/v1/resultados-aprendizaje/${resultadoId}`,
     datos,
   );
@@ -1374,7 +1474,7 @@ export async function editarAsociacionMetodologiaDocenteMateria(
   metodologiaDocenteId: number,
   descripcionPropia: string,
 ): Promise<MetodologiaMateriaResponse> {
-  return put<MetodologiaMateriaResponse>(
+  return conAvisoMemoria<MetodologiaMateriaResponse>("PUT",
     `/api/v1/materias/${materiaId}/metodologias-docentes/${metodologiaDocenteId}`,
     { descripcion_propia: descripcionPropia },
   );
@@ -1500,7 +1600,7 @@ export async function editarActividadesFormativasAsignaturaPrograma(
   asignaturaProgramaId: number,
   actividades: ActividadFormativaAsignaturaProgramaItem[],
 ): Promise<ActividadFormativaAsignaturaProgramaResponse[]> {
-  return put<ActividadFormativaAsignaturaProgramaResponse[]>(
+  return conAvisoMemoria<ActividadFormativaAsignaturaProgramaResponse[]>("PUT",
     `/api/v1/asignaturas-programa/${asignaturaProgramaId}/actividades-formativas`,
     { actividades },
   );
@@ -1524,10 +1624,14 @@ export async function listarPrimasImportablesActividadesFormativas(
 export async function importarActividadesFormativasDeAsignaturaProgramaPrima(
   asignaturaProgramaId: number,
   origenAsignaturaProgramaId: number,
+  /** Aviso del reemplazo total: va en la misma ventana que el de la memoria. */
+  avisoReemplazo: string,
 ): Promise<ActividadFormativaAsignaturaProgramaResponse[]> {
-  return post<ActividadFormativaAsignaturaProgramaResponse[]>(
+  return conAvisoMemoria<ActividadFormativaAsignaturaProgramaResponse[]>(
+    "POST",
     `/api/v1/asignaturas-programa/${asignaturaProgramaId}/actividades-formativas/importar`,
     { origen_asignatura_programa_id: origenAsignaturaProgramaId },
+    avisoReemplazo,
   );
 }
 
@@ -1543,7 +1647,7 @@ export async function editarAsignaturaPrograma(
   asignaturaProgramaId: number,
   datos: AsignaturaProgramaUpdate,
 ): Promise<AsignaturaProgramaResponse> {
-  return put<AsignaturaProgramaResponse>(
+  return conAvisoMemoria<AsignaturaProgramaResponse>("PUT",
     `/api/v1/asignaturas-programa/${asignaturaProgramaId}`,
     datos,
   );
@@ -1579,7 +1683,7 @@ export async function editarAsignaturaProgramaAdmin(
   asignaturaProgramaId: number,
   datos: AsignaturaProgramaAdminUpdate,
 ): Promise<AsignaturaProgramaResponse> {
-  return put<AsignaturaProgramaResponse>(
+  return conAvisoMemoria<AsignaturaProgramaResponse>("PUT",
     `/api/v1/admin/asignaturas-programa/${asignaturaProgramaId}`,
     datos,
   );
@@ -1597,7 +1701,7 @@ export async function asociarMetodologiaDocenteAsignaturaPrograma(
   asignaturaProgramaId: number,
   metodologiaDocenteId: number,
 ): Promise<void> {
-  return post<void>(
+  return conAvisoMemoria<void>("POST",
     `/api/v1/asignaturas-programa/${asignaturaProgramaId}/metodologias-docentes`,
     { metodologia_docente_id: metodologiaDocenteId },
   );
@@ -1610,6 +1714,19 @@ export async function quedariaSinMetodologiasTrasDesasociar(
   return get<boolean>(
     `/api/v1/asignaturas-programa/${asignaturaProgramaId}/metodologias-docentes/` +
       `${metodologiaDocenteId}/quedaria-sin-metodologias`,
+  );
+}
+
+// #900, punto 3: la pantalla de confirmación de la desasociación muestra el
+// aviso de la memoria (consulta previa) dentro de ella; al confirmar, se
+// desasocia sin otra ventana.
+export async function simularDesasociarMetodologiaDocenteAsignaturaPrograma(
+  asignaturaProgramaId: number,
+  metodologiaDocenteId: number,
+): Promise<ImpactoMemoria> {
+  return simularCorreccionMemoria(
+    "DELETE",
+    `/api/v1/asignaturas-programa/${asignaturaProgramaId}/metodologias-docentes/${metodologiaDocenteId}`,
   );
 }
 
@@ -1634,7 +1751,7 @@ export async function asociarResultadoAprendizajeAsignaturaPrograma(
   asignaturaProgramaId: number,
   resultadoAprendizajeId: number,
 ): Promise<void> {
-  return post<void>(
+  return conAvisoMemoria<void>("POST",
     `/api/v1/asignaturas-programa/${asignaturaProgramaId}/resultados-aprendizaje`,
     { resultado_aprendizaje_id: resultadoAprendizajeId },
   );
@@ -1650,13 +1767,25 @@ export async function quedariaSinResultadosTrasDesasociar(
   );
 }
 
+// #900, punto 3: la pantalla de confirmación de la desasociación muestra el
+// aviso de la memoria (consulta previa) dentro de ella; al confirmar, se
+// desasocia sin otra ventana.
+export async function simularDesasociarResultadoAprendizajeAsignaturaPrograma(
+  asignaturaProgramaId: number,
+  resultadoAprendizajeId: number,
+): Promise<ImpactoMemoria> {
+  return simularCorreccionMemoria(
+    "DELETE",
+    `/api/v1/asignaturas-programa/${asignaturaProgramaId}/resultados-aprendizaje/${resultadoAprendizajeId}`,
+  );
+}
+
 export async function desasociarResultadoAprendizajeAsignaturaPrograma(
   asignaturaProgramaId: number,
   resultadoAprendizajeId: number,
 ): Promise<void> {
   return del(
-    `/api/v1/asignaturas-programa/${asignaturaProgramaId}/resultados-aprendizaje/` +
-      `${resultadoAprendizajeId}`,
+    `/api/v1/asignaturas-programa/${asignaturaProgramaId}/resultados-aprendizaje/${resultadoAprendizajeId}`,
   );
 }
 
@@ -1816,7 +1945,7 @@ export async function editarMetodologiaDocente(
   metodologiaDocenteId: number,
   datos: MetodologiaDocenteUpdate,
 ): Promise<MetodologiaDocenteResponse> {
-  return put<MetodologiaDocenteResponse>(
+  return conAvisoMemoria<MetodologiaDocenteResponse>("PUT",
     `/api/v1/metodologias-docentes/${metodologiaDocenteId}`,
     datos,
   );
@@ -1865,22 +1994,39 @@ export async function crearActividadFormativa(
   programaId: number,
   datos: ActividadFormativaCreate,
 ): Promise<ActividadFormativaResponse> {
-  return post<ActividadFormativaResponse>(`/api/v1/programas/${programaId}/actividades-formativas`, datos);
+  // #900, punto 1: el alta añade una fila a 0 en la tabla de horas de todas
+  // las guías del programa; es una corrección de la memoria.
+  return conAvisoMemoria<ActividadFormativaResponse>(
+    "POST",
+    `/api/v1/programas/${programaId}/actividades-formativas`,
+    datos,
+  );
 }
 
 export async function editarActividadFormativa(
   actividadFormativaId: number,
   datos: ActividadFormativaUpdate,
 ): Promise<ActividadFormativaResponse> {
-  return put<ActividadFormativaResponse>(
+  return conAvisoMemoria<ActividadFormativaResponse>("PUT",
     `/api/v1/actividades-formativas/${actividadFormativaId}`,
     datos,
   );
 }
 
+// #900, punto 1: la baja quita su fila a 0 de la tabla de horas de las guías:
+// es una corrección de la memoria. Como en desasociar (punto 3), la pantalla
+// de confirmación pide la consulta previa al cargar y muestra el aviso dentro;
+// al confirmar se elimina sin otra ventana. Un 409 (en uso en alguna materia)
+// llega ya en la consulta previa.
+export async function simularEliminarActividadFormativa(
+  actividadFormativaId: number,
+): Promise<ImpactoMemoria> {
+  return simularCorreccionMemoria("DELETE", `/api/v1/actividades-formativas/${actividadFormativaId}`);
+}
+
 export async function eliminarActividadFormativa(actividadFormativaId: number): Promise<void> {
   // 204 si elimina de verdad; 409 (con el detail de las materias donde está en uso)
-  // llega como ApiError
+  // llega como ApiError.
   return del(`/api/v1/actividades-formativas/${actividadFormativaId}`);
 }
 
@@ -1918,7 +2064,7 @@ export async function editarProgramaAdmin(
   programaId: number,
   datos: ProgramaAdminUpdate,
 ): Promise<ProgramaResponse> {
-  return put<ProgramaResponse>(`/api/v1/admin/programas/${programaId}`, datos);
+  return conAvisoMemoria<ProgramaResponse>("PUT", `/api/v1/admin/programas/${programaId}`, datos);
 }
 
 export async function eliminarProgramaAdmin(programaId: number): Promise<ProgramaResponse> {
@@ -2290,7 +2436,7 @@ export async function asociarResultadoAprendizajeAsignaturaProgramaAdmin(
   asignaturaProgramaId: number,
   resultadoAprendizajeId: number,
 ): Promise<void> {
-  return post<void>(
+  return conAvisoMemoria<void>("POST",
     `/api/v1/admin/asignaturas-programa/${asignaturaProgramaId}/resultados-aprendizaje`,
     { resultado_aprendizaje_id: resultadoAprendizajeId },
   );
@@ -2306,13 +2452,25 @@ export async function quedariaSinResultadosTrasDesasociarAdmin(
   );
 }
 
+// #900, punto 3: la pantalla de confirmación de la desasociación muestra el
+// aviso de la memoria (consulta previa) dentro de ella; al confirmar, se
+// desasocia sin otra ventana.
+export async function simularDesasociarResultadoAprendizajeAsignaturaProgramaAdmin(
+  asignaturaProgramaId: number,
+  resultadoAprendizajeId: number,
+): Promise<ImpactoMemoria> {
+  return simularCorreccionMemoria(
+    "DELETE",
+    `/api/v1/admin/asignaturas-programa/${asignaturaProgramaId}/resultados-aprendizaje/${resultadoAprendizajeId}`,
+  );
+}
+
 export async function desasociarResultadoAprendizajeAsignaturaProgramaAdmin(
   asignaturaProgramaId: number,
   resultadoAprendizajeId: number,
 ): Promise<void> {
   return del(
-    `/api/v1/admin/asignaturas-programa/${asignaturaProgramaId}/resultados-aprendizaje/` +
-      `${resultadoAprendizajeId}`,
+    `/api/v1/admin/asignaturas-programa/${asignaturaProgramaId}/resultados-aprendizaje/${resultadoAprendizajeId}`,
   );
 }
 
@@ -2328,7 +2486,7 @@ export async function asociarMetodologiaDocenteAsignaturaProgramaAdmin(
   asignaturaProgramaId: number,
   metodologiaDocenteId: number,
 ): Promise<void> {
-  return post<void>(
+  return conAvisoMemoria<void>("POST",
     `/api/v1/admin/asignaturas-programa/${asignaturaProgramaId}/metodologias-docentes`,
     { metodologia_docente_id: metodologiaDocenteId },
   );
@@ -2341,6 +2499,19 @@ export async function quedariaSinMetodologiasTrasDesasociarAdmin(
   return get<boolean>(
     `/api/v1/admin/asignaturas-programa/${asignaturaProgramaId}/metodologias-docentes/` +
       `${metodologiaDocenteId}/quedaria-sin-metodologias`,
+  );
+}
+
+// #900, punto 3: la pantalla de confirmación de la desasociación muestra el
+// aviso de la memoria (consulta previa) dentro de ella; al confirmar, se
+// desasocia sin otra ventana.
+export async function simularDesasociarMetodologiaDocenteAsignaturaProgramaAdmin(
+  asignaturaProgramaId: number,
+  metodologiaDocenteId: number,
+): Promise<ImpactoMemoria> {
+  return simularCorreccionMemoria(
+    "DELETE",
+    `/api/v1/admin/asignaturas-programa/${asignaturaProgramaId}/metodologias-docentes/${metodologiaDocenteId}`,
   );
 }
 
@@ -2365,7 +2536,7 @@ export async function editarActividadesFormativasAsignaturaProgramaAdmin(
   asignaturaProgramaId: number,
   actividades: ActividadFormativaAsignaturaProgramaItem[],
 ): Promise<ActividadFormativaAsignaturaProgramaResponse[]> {
-  return put<ActividadFormativaAsignaturaProgramaResponse[]>(
+  return conAvisoMemoria<ActividadFormativaAsignaturaProgramaResponse[]>("PUT",
     `/api/v1/admin/asignaturas-programa/${asignaturaProgramaId}/actividades-formativas`,
     { actividades },
   );

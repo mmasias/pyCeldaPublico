@@ -24,6 +24,8 @@ state asociarMetodologiaDocenteAAsignaturaPrograma as "asociarMetodologiaDocente
     note on link
     <b>DirectorPrograma</b> selecciona MetodologiaDocente
     <b>DirectorPrograma</b> solicita asociar
+    <b>Sistema</b> avisa, si alguna guía muestra el dato, de cuántas guías corrige el cambio, cuántas están aprobadas y cuáles son
+    <b>DirectorPrograma</b> confirma la corrección, si se avisó
     end note
 }
 
