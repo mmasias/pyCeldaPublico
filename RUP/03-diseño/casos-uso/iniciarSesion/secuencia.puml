@@ -20,9 +20,9 @@ deactivate Vista
 Usuario -> Usuario: (en Google) introduce credenciales, autoriza
 Usuario -> API: GET /auth/callback?code=...
 activate API
-note right of API: intercambia el code por el token,\nobtiene el email verificado de Google.\nSi google_hd está configurado y no coincide\ncon el hd de la cuenta: 403 (fuera de dominio institucional)
+note right of API: intercambia el code por el token,\nobtiene el email y el hd verificados por Google.\nSi el hd falta o no es un dominio dado de alta\n(dominios_universidad, #917): 403 (fuera de dominio)
 
-opt hd no coincide
+opt hd ausente o no dado de alta
   API -> DB: INSERT INTO registros_acceso (email, exitoso=false, motivo_rechazo='fuera_de_dominio')
   API --> Usuario: 403 Forbidden (fuera de dominio institucional)
 end
@@ -37,12 +37,19 @@ DirectorProgramaRepo --> API: DirectorPrograma | None
 deactivate DirectorProgramaRepo
 
 note right of API: callback() solo comprueba EXISTENCIA (Profesor o DirectorPrograma)\ny emite una cookie de sesión con solo el email -- la RESOLUCIÓN\nde rol ocurre en get_current_rol() en cada GET /auth/me
-alt email conocido (fila en Profesor o en DirectorPrograma)
-  API -> DB: INSERT INTO registros_acceso (email, exitoso=true)
-  API --> Usuario: 302 redirect a frontend + cookie de sesión (JWT httpOnly, solo email)
-else ninguno coincide -- sin auto-registro
+alt ninguno coincide -- sin auto-registro
   API -> DB: INSERT INTO registros_acceso (email, exitoso=false, motivo_rechazo='no_autorizado')
   API --> Usuario: 403 Forbidden ("Cuenta no autorizada")
+else no se resuelve una única Universidad (#917)
+  note right of API: Universidad = la del Profesor con ese email;\nsi el director no tiene fila de Profesor,\nla de sus Programas (Programa -> Facultad -> Universidad)
+  API -> DB: INSERT INTO registros_acceso (email, exitoso=false, motivo_rechazo='universidad_no_resuelta')
+  API --> Usuario: 403 Forbidden ("No se puede determinar la universidad")
+else hd de otra Universidad (#917)
+  API -> DB: INSERT INTO registros_acceso (email, exitoso=false, motivo_rechazo='universidad_incorrecta')
+  API --> Usuario: 403 Forbidden ("Esta cuenta no es de tu universidad")
+else email conocido y hd de su Universidad
+  API -> DB: INSERT INTO registros_acceso (email, exitoso=true)
+  API --> Usuario: 302 redirect a frontend + cookie de sesión (JWT httpOnly, solo email)
 end
 deactivate API
 

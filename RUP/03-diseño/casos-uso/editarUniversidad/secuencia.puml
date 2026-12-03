@@ -25,15 +25,29 @@ API --> Vista: 200 OK (UniversidadResponse JSON)
 deactivate API
 Vista --> Admin: muestra formulario con datos actuales
 
-Admin -> Vista: modifica el nombre, confirma
+Admin -> Vista: modifica el nombre y los dominios de correo, confirma
 Vista -> API: PUT /api/v1/universidades/{universidad_id} (UniversidadUpdate JSON)
 activate API
+note right of API: #917: UniversidadUpdate normaliza los dominios\n(minúsculas, sin @, formato de dominio; al menos uno) -- 422 si no
+API -> UniversidadRepo: dominios_de_otras(dominios, universidad_id)
+UniversidadRepo --> API: dominios ya de otra Universidad
+opt algún dominio ya es de otra Universidad
+  API --> Vista: 409 ("El dominio X ya es de otra Universidad")
+end
+API -> UniversidadRepo: profesores_por_dominio(universidad_id)
+UniversidadRepo --> API: {dominio: nº de Profesor}
+opt se quita un dominio que usan profesores de esta Universidad
+  API --> Vista: 409 ("... X (lo usan N profesores)")
+end
 API -> Universidad: actualizar(nombre)
+activate Universidad
+deactivate Universidad
+API -> Universidad: fijar_dominios(dominios)
 activate Universidad
 deactivate Universidad
 API -> UniversidadRepo: actualizar(universidad)
 activate UniversidadRepo
-UniversidadRepo -> DB: UPDATE universidades SET ...
+UniversidadRepo -> DB: UPDATE universidades SET ...;\nINSERT/DELETE dominios_universidad
 activate DB
 DB --> UniversidadRepo: ok
 deactivate DB

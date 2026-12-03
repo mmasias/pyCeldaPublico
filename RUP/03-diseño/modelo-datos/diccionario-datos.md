@@ -124,6 +124,14 @@ Nombre y texto de una plantilla de convocatoria (apartado 5 de la guía) de una 
 | `nombre` | String(100) | no | -- | -- | -- | -- |
 | `texto` | Text | no | -- | -- | -- | -- |
 
+#### `dominios_universidad`
+
+| columna | tipo | nulable | default | clave | dominio | nota |
+|---|---|---|---|---|---|---|
+| `id` | Integer | no | -- | PK | -- | -- |
+| `universidad_id` | Integer | no | -- | FK -> universidades.id | -- | -- |
+| `dominio` | String(253) | no | -- | -- | -- | en minúsculas, sin @ ni espacios, con formato de nombre de dominio; único en toda la BD (un dominio identifica a una sola Universidad, #917) |
+
 #### `facultades`
 
 Facultad de una universidad.
@@ -543,7 +551,7 @@ Intento de login de Profesor/DirectorPrograma (con éxito o rechazado); Admin no
 | `id` | Integer | no | -- | PK | -- | -- |
 | `email` | String(200) | no | -- | -- | -- | email de la cuenta Google tal como llega; sin FK: un rechazo no_autorizado es un email que no está en profesores ni directores_programa |
 | `exitoso` | Boolean | no | -- | -- | -- | -- |
-| `motivo_rechazo` | String(30) | sí | -- | -- | {fuera_de_dominio, no_autorizado} | solo si exitoso = False |
+| `motivo_rechazo` | String(30) | sí | -- | -- | {fuera_de_dominio, no_autorizado, universidad_incorrecta, universidad_no_resuelta} | solo si exitoso = False |
 | `fecha` | DateTimeUTC | no | (runtime) | -- | -- | -- |
 
 <!-- END GENERADO -->

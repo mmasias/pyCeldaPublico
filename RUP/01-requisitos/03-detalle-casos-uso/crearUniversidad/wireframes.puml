@@ -4,6 +4,8 @@
     ====
     {
         <b>Nombre (*):</b> | "                                                  "
+        <b>Dominios de correo (*):</b> | "uneatlantico.es                                   "
+        . | <i>Separados por comas. Solo entran en la aplicación las cuentas de estos dominios.</i>
     }
     <i>(*) Campo obligatorio</i>
     --

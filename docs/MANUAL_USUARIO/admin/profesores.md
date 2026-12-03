@@ -36,6 +36,8 @@ Pulsar **Profesores** en el panel de administración. Aparece una tabla con cada
 2. Rellenar **Nombre** y **Email**.
 3. Pulsar **Crear**.
 
+El email tiene que ser de uno de los dominios de correo de la universidad del profesor (ver [Estructura académica](estructuraAcademica.md)); si no, la pantalla muestra "Error: El email ... no es de un dominio de ... (dominios admitidos: ...)" y no se crea. Quien imparte en dos universidades tiene una ficha en cada una, con el correo de cada universidad. El email tiene que ser una sola dirección, sin espacios: si lleva dos direcciones o algún espacio, la pantalla muestra "Error: El email '...' no tiene exactamente una @ ..." o "Error: El email '...' lleva espacios ..." y no se crea.
+
 ## Editar un profesor
 
 <div align=center>
@@ -46,7 +48,7 @@ Pulsar **Profesores** en el panel de administración. Aparece una tabla con cada
 
 </div>
 
-Pulsar **Editar** en su detalle. **Nombre** y **Email** son ambos editables.
+Pulsar **Editar** en su detalle. **Nombre** y **Email** son ambos editables. Al guardar se comprueba que el email sea de un dominio de la universidad del profesor, como al crearlo: un profesor con el email mal escrito (o con dos direcciones en el campo) no se puede guardar sin corregírselo.
 
 ## Detalle de un profesor
 

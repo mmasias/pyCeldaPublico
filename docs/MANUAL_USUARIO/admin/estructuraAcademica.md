@@ -8,7 +8,7 @@
 
 ## Qué es
 
-La jerarquía Universidad -> Facultad -> Programa. Se pueden crear universidades y facultades; editar o eliminar universidades y facultades no está disponible en esta versión. Los programas se gestionan por completo desde aquí: crear, editar el nombre, dar de baja.
+La jerarquía Universidad -> Facultad -> Programa. Se pueden crear universidades y facultades y editar universidades; editar facultades y eliminar universidades o facultades no está disponible en esta versión. Los programas se gestionan por completo desde aquí: crear, editar el nombre, dar de baja.
 
 ## Universidades
 
@@ -38,15 +38,27 @@ La jerarquía Universidad -> Facultad -> Programa. Se pueden crear universidades
 
 <div align=center>
 
+|![](/images/RUP/01-requisitos/03-detalle-casos-uso/editarUniversidad/wireframe.svg)
+|:-:
+<sub>[Ver la pantalla en el prototipo navegable](/docs/PROPUESTA_WIREFRAME/admin/editarUniversidad.md)</sub>
+
+</div>
+
+<div align=center>
+
 |![](/images/RUP/01-requisitos/03-detalle-casos-uso/crearFacultad/wireframe.svg)
 |:-:
 <sub>[Ver la pantalla en el prototipo navegable](/docs/PROPUESTA_WIREFRAME/admin/crearFacultad.md)</sub>
 
 </div>
 
-Pulsar **Universidades** en el panel de administración. Aparece una tabla con el **Nombre** de cada universidad, el número de **Facultades** que tiene y el botón **Abrir**. El botón **➕ Crear universidad** lleva a un formulario con el **Nombre (*)** de la universidad; se confirma con **Crear** (o **Cancelar**).
+Pulsar **Universidades** en el panel de administración. Aparece una tabla con el **Nombre** de cada universidad, el número de **Facultades** que tiene y el botón **Abrir**. El botón **➕ Crear universidad** lleva a un formulario con el **Nombre (*)** de la universidad y sus **Dominios de correo (*)**, separados por comas (por ejemplo `uneatlantico.es`); se confirma con **Crear** (o **Cancelar**).
 
-Al abrir una universidad aparecen su nombre y una tabla de sus **Facultades** (**Nombre**, número de **Programas** de cada una, [**Abrir**](estructuraAcademica.md#programas-de-una-facultad)). **➕ Crear facultad** lleva a un formulario con el nombre de la facultad, dentro de esa universidad. Los botones **✏️ Editar** de la universidad y la papelera **🗑️** (Eliminar) de cada facultad aparecen desactivados: no están disponibles en esta versión.
+Los dominios de correo deciden quién entra en la aplicación: un profesor o un director solo entra con una cuenta de Google de un dominio de su universidad, y el email de un profesor que se da de alta tiene que ser de uno de esos dominios. Hace falta al menos uno. Un dominio solo puede ser de una universidad: si ya es de otra, la pantalla muestra "Error: El dominio ... ya es de otra Universidad" y no se crea.
+
+Qué dominio dar de alta: el **dominio principal** de la cuenta de Google Workspace de la universidad, que es el que comprueba Google al entrar, aunque el correo de los profesores sea de otro. Si los correos de los profesores usan otros dominios (alias del mismo Workspace), hay que dar de alta también cada uno de ellos, porque el email de un profesor tiene que ser de un dominio de la lista. No quitar nunca el dominio principal: si ningún email lo usa, la pantalla no lo impide, pero nadie de esa universidad podría entrar.
+
+Al abrir una universidad aparecen su nombre y una tabla de sus **Facultades** (**Nombre**, número de **Programas** de cada una, [**Abrir**](estructuraAcademica.md#programas-de-una-facultad)). **➕ Crear facultad** lleva a un formulario con el nombre de la facultad, dentro de esa universidad. **✏️ Editar** lleva a un formulario con el **Nombre (*)** y los **Dominios de correo (*)** de la universidad; se confirma con **Guardar** (o **Cancelar**). No se puede quitar un dominio que usa algún profesor de la universidad: la pantalla muestra "Error: No se puede quitar un dominio que usan profesores de esta Universidad: ... (lo usan N profesores)" y no se guarda nada. La papelera **🗑️** (Eliminar) de cada facultad aparece desactivada: no está disponible en esta versión.
 
 ## Programas de una facultad
 
@@ -58,7 +70,7 @@ Al abrir una universidad aparecen su nombre y una tabla de sus **Facultades** (*
 
 </div>
 
-Al abrir una facultad aparece su nombre y una tabla de sus programas, con **Código**, **Nombre**, **Estado** (**Vigente** o **Extinguido**) y los botones [**📂 Abrir**](estructuraAcademica.md#detalle-de-un-programa) y la papelera [**🗑️**](estructuraAcademica.md#dar-de-baja-un-programa) (Eliminar) de cada uno. El botón **✏️ Editar** de la facultad aparece desactivado, igual que en la universidad.
+Al abrir una facultad aparece su nombre y una tabla de sus programas, con **Código**, **Nombre**, **Estado** (**Vigente** o **Extinguido**) y los botones [**📂 Abrir**](estructuraAcademica.md#detalle-de-un-programa) y la papelera [**🗑️**](estructuraAcademica.md#dar-de-baja-un-programa) (Eliminar) de cada uno. El botón **✏️ Editar** de la facultad aparece desactivado: no está disponible en esta versión.
 
 ### Crear un programa
 

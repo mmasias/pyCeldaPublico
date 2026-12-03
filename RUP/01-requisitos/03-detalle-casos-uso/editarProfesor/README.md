@@ -41,6 +41,8 @@
 ## Notas de diseño y trazabilidad
 
 - Wireframe alineado con la pantalla construida (#872): añadido el desplegable obligatorio "Universidad" y el botón "Cancelar" junto a "Guardar".
+- Email de un dominio de su Universidad (issue [#917](https://github.com/mmasias/pyCelda/issues/917)): misma regla y mismo 422 que en [`crearProfesor()`](../crearProfesor/README.md), comprobada en cada edición, aunque el email no cambie (también al cambiar de Universidad sin cambiar el email). No se valida a posteriori lo que ya existe: un `Profesor` con el email mal escrito solo se topa con la regla si alguien edita su ficha, y para guardar hay que corregirle el email.
+- Una sola dirección de correo (issue [#919](https://github.com/mmasias/pyCelda/issues/919)): misma comprobación de formato que en [`crearProfesor()`](../crearProfesor/README.md) (exactamente una `@`, sin espacios), antes que la del dominio, con su 422 legible.
 
 ## Referencias
 

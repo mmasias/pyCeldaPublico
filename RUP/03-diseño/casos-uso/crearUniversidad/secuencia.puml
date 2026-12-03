@@ -7,14 +7,20 @@ participant "API (FastAPI)" as API
 participant "UniversidadRepository" as UniversidadRepo
 database "Base de Datos" as DB
 
-Admin -> Vista: completa el nombre, confirma
+Admin -> Vista: completa el nombre y los dominios de correo, confirma
 activate Vista
 Vista -> API: POST /api/v1/universidades (UniversidadCreate JSON)
 activate API
 note right of API: Depends(require_admin) -- dependencia fijada en el\ndiseño de iniciarSesion(), no implementada en este documento
-API -> UniversidadRepo: crear(nombre)
+note right of API: #917: UniversidadCreate normaliza los dominios\n(minúsculas, sin @, formato de dominio; al menos uno) -- 422 si no
+API -> UniversidadRepo: dominios_de_otras(dominios)
+UniversidadRepo --> API: dominios ya de otra Universidad
+opt algún dominio ya es de otra Universidad
+  API --> Vista: 409 ("El dominio X ya es de otra Universidad")
+end
+API -> UniversidadRepo: crear(nombre, dominios)
 activate UniversidadRepo
-UniversidadRepo -> DB: INSERT INTO universidades ...
+UniversidadRepo -> DB: INSERT INTO universidades ...;\nINSERT INTO dominios_universidad ...
 activate DB
 DB --> UniversidadRepo: id nueva fila
 deactivate DB

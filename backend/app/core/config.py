@@ -11,7 +11,6 @@ def _env(name: str, default: str = "") -> str:
 class Settings(BaseModel):
     google_client_id: str = Field(default_factory=lambda: _env("GOOGLE_CLIENT_ID"))
     google_client_secret: str = Field(default_factory=lambda: _env("GOOGLE_CLIENT_SECRET"))
-    google_hd: str = Field(default_factory=lambda: _env("GOOGLE_HD"))
     session_secret_key: str = Field(default_factory=lambda: _env("SESSION_SECRET_KEY"))
     session_cookie_name: str = "pycelda_session"
     session_max_age_seconds: int = 60 * 60 * 12  # 12h

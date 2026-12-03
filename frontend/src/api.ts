@@ -1871,6 +1871,8 @@ export interface UniversidadResponse {
   nombre: string;
   // Issue #487: real solo en listarUniversidades().
   num_facultades: number;
+  // Issue #917: dominios de correo, en orden alfabético.
+  dominios: string[];
 }
 
 export interface FacultadResponse {
@@ -1893,8 +1895,23 @@ export async function listarFacultades(universidadId: number): Promise<FacultadR
   return get<FacultadResponse[]>(`/api/v1/universidades/${universidadId}/facultades`);
 }
 
-export async function crearUniversidad(datos: { nombre: string }): Promise<UniversidadResponse> {
+// Issue #917: al menos un dominio; el backend los normaliza (minúsculas, sin
+// @, sin espacios). 409 si un dominio ya es de otra Universidad; al editar,
+// también 409 si se quita uno que usan profesores de esta Universidad.
+export interface UniversidadDatos {
+  nombre: string;
+  dominios: string[];
+}
+
+export async function crearUniversidad(datos: UniversidadDatos): Promise<UniversidadResponse> {
   return post<UniversidadResponse>("/api/v1/universidades", datos);
+}
+
+export async function editarUniversidad(
+  universidadId: number,
+  datos: UniversidadDatos,
+): Promise<UniversidadResponse> {
+  return put<UniversidadResponse>(`/api/v1/universidades/${universidadId}`, datos);
 }
 
 export async function crearFacultadDeUniversidad(
@@ -2717,7 +2734,14 @@ export async function consultarHistorialCambiosDeAutor(
 
 // consultarRegistroAccesos() -- issue #820. Últimos 25 intentos de login de
 // Profesor/DirectorPrograma (con éxito o rechazados); Admin no se registra.
-export type MotivoRechazoAcceso = "fuera_de_dominio" | "no_autorizado";
+// Issue #917: universidad_incorrecta (cuenta de un dominio dado de alta, pero
+// no de la Universidad de quien entra) y universidad_no_resuelta (no se
+// resuelve una única Universidad para quien entra).
+export type MotivoRechazoAcceso =
+  | "fuera_de_dominio"
+  | "no_autorizado"
+  | "universidad_incorrecta"
+  | "universidad_no_resuelta";
 
 export interface RegistroAccesoResponse {
   id: number;

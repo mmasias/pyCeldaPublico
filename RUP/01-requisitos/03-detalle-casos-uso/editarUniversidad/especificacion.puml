@@ -13,17 +13,38 @@ end note
 state editarUniversidad as "editarUniversidad()" {
 
     state " " as EditandoDatos
+    state c <<choice>>
 
     [*] -[#green]-> EditandoDatos
     note on link
     <b>Sistema</b> presenta datos actuales de la Universidad
+    <b>Sistema</b> presenta dominios de correo actuales
     <b>Sistema</b> permite solicitar guardar
     end note
 
-    EditandoDatos -[#green]-> [*]
+    EditandoDatos -[#green]-> c
     note on link
     <b>Admin</b> introduce nombre
+    <b>Admin</b> introduce dominios de correo (al menos uno)
     <b>Admin</b> solicita guardar
+    end note
+
+    c -[#green]-> [*]
+    note on link
+    [ningún dominio es de otra Universidad
+    y no se quita ninguno que usen profesores de esta]
+    end note
+
+    c -[#red]-> EditandoDatos
+    note on link
+    [algún dominio ya es de otra Universidad]
+    <b>Sistema</b> presenta mensaje con el dominio que ya es de otra Universidad
+    end note
+
+    c -[#red]-> EditandoDatos
+    note on link
+    [se quita un dominio que usan profesores de esta Universidad]
+    <b>Sistema</b> presenta mensaje con el dominio y cuántos profesores lo usan
     end note
 }
 

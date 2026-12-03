@@ -77,7 +77,7 @@ Debajo del historial, el bloque **Últimos accesos** (o "Sin accesos registrados
 
 - **Fecha**: fecha y hora del intento.
 - **Usuario**: nombre de la persona si su correo está dado de alta como profesor o director; si no (lo normal en un rechazo), el correo tal cual.
-- **Resultado**: **Acceso**, **Rechazado: fuera de dominio** (cuenta de Google ajena al dominio institucional) o **Rechazado: no autorizado** (cuenta del dominio que no está dada de alta).
+- **Resultado**: **Acceso**, **Rechazado: fuera de dominio** (cuenta de Google de un dominio que no es de ninguna universidad dada de alta), **Rechazado: no autorizado** (cuenta de un dominio dado de alta, pero que no es de ningún profesor ni director), **Rechazado: otra universidad** (profesor o director que entra con una cuenta de una universidad que no es la suya) o **Rechazado: universidad sin determinar** (no se sabe de qué universidad es: un profesor sin universidad, o un director sin ficha de profesor cuyos programas no son todos de una misma universidad).
 
 Los inicios de sesión de Admin no se registran. El selector **Curso académico:** no afecta a este bloque.
 

@@ -42,7 +42,7 @@
 
 ## Notas de diseño y trazabilidad
 
-- Wireframe alineado con la pantalla construida (#872): cabecera "Universidades" y miga `Universidades › <universidad>` con "Editar" y "Crear facultad" a la derecha; fuera la fila "Nombre:" y los botones "Volver al listado" (la vuelta es la miga). En pantalla "Editar" y el "Eliminar" de cada facultad aparecen deshabilitados (funcionalidad en construcción); Salt no pinta el estado deshabilitado.
+- Wireframe alineado con la pantalla construida (#872): cabecera "Universidades" y miga `Universidades › <universidad>` con "Editar" y "Crear facultad" a la derecha; fuera la fila "Nombre:" y los botones "Volver al listado" (la vuelta es la miga). En pantalla el "Eliminar" de cada facultad aparece deshabilitado (funcionalidad en construcción); Salt no pinta el estado deshabilitado. "Editar" está activo desde #917 y abre `editarUniversidad()`.
 
 ## Referencias
 

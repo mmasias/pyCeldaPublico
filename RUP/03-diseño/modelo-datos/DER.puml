@@ -23,6 +23,11 @@ package "Estructura curricular" {
     nombre : String(100)
     texto : Text
   }
+  class dominios_universidad {
+    id : Integer <<PK>>
+    universidad_id : Integer <<FK>>
+    dominio : String(253)
+  }
   class facultades {
     id : Integer <<PK>>
     nombre : String(200)
@@ -313,6 +318,7 @@ asignaturas_programa }--|| materias : concreta
 asignaturas_programa }--o| asignaturas
 competencias }--|| programas : del plan de
 cursos_academicos }--o| universidades
+dominios_universidad }--|| universidades : dominio de correo de
 facultades }--|| universidades : pertenece a
 programas ||--{ programas_directores_programa
 directores_programa ||--{ programas_directores_programa

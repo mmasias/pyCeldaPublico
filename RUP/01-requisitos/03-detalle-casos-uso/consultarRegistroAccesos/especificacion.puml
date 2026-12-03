@@ -14,7 +14,7 @@ state consultarRegistroAccesos as "consultarRegistroAccesos()" {
 
     [*] -[#green]-> [*]
     note on link
-    <b>Sistema</b> presenta los últimos 25 intentos de acceso de Profesor y DirectorPrograma, del más reciente al más antiguo: fecha, usuario y resultado (acceso, rechazado por estar fuera del dominio institucional o rechazado por cuenta no autorizada)
+    <b>Sistema</b> presenta los últimos 25 intentos de acceso de Profesor y DirectorPrograma, del más reciente al más antiguo: fecha, usuario y resultado (acceso, rechazado por estar fuera de los dominios dados de alta, rechazado por cuenta no autorizada, rechazado por ser una cuenta de otra universidad o rechazado por no poder determinar su universidad)
     end note
 }
 

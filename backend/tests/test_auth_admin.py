@@ -196,11 +196,13 @@ def test_callback_admin_rechaza_email_fuera_de_whitelist(
 
 
 def test_callback_admin_acepta_email_en_whitelist_y_emite_sesion_admin(
-    client_real_auth, monkeypatch
+    client_real_auth, monkeypatch, universidad
 ):
     monkeypatch.setenv("ADMIN_EMAILS", "admin@uneatlantico.es")
     get_settings.cache_clear()
-    monkeypatch.setattr(oauth, "google", _FakeGoogleClient("admin@uneatlantico.es"))
+    monkeypatch.setattr(
+        oauth, "google", _FakeGoogleClient("admin@uneatlantico.es", hd="uneatlantico.es")
+    )
 
     resp = client_real_auth.get("/auth/admin/callback", follow_redirects=False)
     assert resp.status_code in (302, 307)
@@ -217,9 +219,10 @@ def test_callback_admin_acepta_email_en_whitelist_y_emite_sesion_admin(
     assert resp_admin.status_code == 200
 
 
-def test_callback_admin_rechaza_dominio_fuera_de_hd(client_real_auth, monkeypatch):
+def test_callback_admin_rechaza_dominio_fuera_de_hd(
+    client_real_auth, monkeypatch, universidad
+):
     monkeypatch.setenv("ADMIN_EMAILS", "admin@gmail.com")
-    monkeypatch.setenv("GOOGLE_HD", "uneatlantico.es")
     get_settings.cache_clear()
     monkeypatch.setattr(
         oauth, "google", _FakeGoogleClient("admin@gmail.com", hd="gmail.com")
@@ -230,7 +233,7 @@ def test_callback_admin_rechaza_dominio_fuera_de_hd(client_real_auth, monkeypatc
 
 
 def test_callback_normal_no_emite_sesion_valida_para_endpoints_de_admin(
-    client_real_auth, db_session, monkeypatch
+    client_real_auth, db_session, monkeypatch, universidad
 ):
     """Aislamiento entre los dos flujos: la cookie que emite /auth/callback
     (Profesor/DirectorPrograma) no sirve para require_admin, ni siquiera si el
@@ -238,11 +241,13 @@ def test_callback_normal_no_emite_sesion_valida_para_endpoints_de_admin(
     físicamente separados, la cookie de uno no autoriza en el otro."""
     from app.models.profesor import Profesor
 
-    db_session.add(Profesor(email="profesor@uneatlantico.es"))
+    db_session.add(Profesor(email="profesor@uneatlantico.es", universidad_id=universidad.id))
     db_session.commit()
     monkeypatch.setenv("ADMIN_EMAILS", "profesor@uneatlantico.es")
     get_settings.cache_clear()
-    monkeypatch.setattr(oauth, "google", _FakeGoogleClient("profesor@uneatlantico.es"))
+    monkeypatch.setattr(
+        oauth, "google", _FakeGoogleClient("profesor@uneatlantico.es", hd="uneatlantico.es")
+    )
 
     resp = client_real_auth.get("/auth/callback", follow_redirects=False)
     assert resp.status_code in (302, 307)

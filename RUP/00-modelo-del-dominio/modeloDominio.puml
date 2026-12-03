@@ -19,6 +19,9 @@ package "Estructura curricular" {
     nombre
     texto
   }
+  class DominioUniversidad {
+    dominio
+  }
   class Facultad {
     nombre
   }
@@ -108,6 +111,7 @@ package "Estructura curricular" {
   }
   Universidad *-- Facultad
   Universidad *-- PlantillaConvocatoria
+  Universidad *-- "1..*" DominioUniversidad
   Facultad *-- Programa
   ProgramaPadre o-- Programa
   Programa *-- Materia

@@ -44,11 +44,13 @@ def _registros(db_session):
 
 
 def test_login_exitoso_de_profesor_registra_fila_exitosa(
-    client_real_auth, db_session, monkeypatch
+    client_real_auth, db_session, monkeypatch, universidad
 ):
-    db_session.add(Profesor(email="profesor@uneatlantico.es"))
+    db_session.add(Profesor(email="profesor@uneatlantico.es", universidad_id=universidad.id))
     db_session.commit()
-    monkeypatch.setattr(oauth, "google", _FakeGoogleClient("profesor@uneatlantico.es"))
+    monkeypatch.setattr(
+        oauth, "google", _FakeGoogleClient("profesor@uneatlantico.es", hd="uneatlantico.es")
+    )
 
     resp = client_real_auth.get("/auth/callback", follow_redirects=False)
 
@@ -62,30 +64,27 @@ def test_login_exitoso_de_profesor_registra_fila_exitosa(
 
 
 def test_login_exitoso_de_director_registra_fila_exitosa(
-    client_real_auth, db_session, monkeypatch
+    client_real_auth, db_session, monkeypatch, programa
 ):
-    db_session.add(DirectorPrograma(email="director@uneatlantico.es"))
-    db_session.commit()
-    monkeypatch.setattr(oauth, "google", _FakeGoogleClient("director@uneatlantico.es"))
+    """Director sin fila de Profesor: su Universidad es la de sus Programas
+    (#917) -- `programa` está en la Facultad de `universidad`."""
+    [director] = programa.directores
+    monkeypatch.setattr(
+        oauth, "google", _FakeGoogleClient(director.email, hd="uneatlantico.es")
+    )
 
     resp = client_real_auth.get("/auth/callback", follow_redirects=False)
 
     assert resp.status_code in (302, 307)
     [fila] = _registros(db_session)
-    assert (fila.email, fila.exitoso, fila.motivo_rechazo) == (
-        "director@uneatlantico.es",
-        True,
-        None,
-    )
+    assert (fila.email, fila.exitoso, fila.motivo_rechazo) == (director.email, True, None)
 
 
 def test_rechazo_por_dominio_registra_fuera_de_dominio(
-    client_real_auth, db_session, monkeypatch
+    client_real_auth, db_session, monkeypatch, universidad
 ):
-    db_session.add(Profesor(email="profesor@gmail.com"))
+    db_session.add(Profesor(email="profesor@gmail.com", universidad_id=universidad.id))
     db_session.commit()
-    monkeypatch.setenv("GOOGLE_HD", "uneatlantico.es")
-    get_settings.cache_clear()
     monkeypatch.setattr(
         oauth, "google", _FakeGoogleClient("profesor@gmail.com", hd="gmail.com")
     )
@@ -103,10 +102,12 @@ def test_rechazo_por_dominio_registra_fuera_de_dominio(
 
 
 def test_rechazo_por_cuenta_no_catalogada_registra_no_autorizado(
-    client_real_auth, db_session, monkeypatch
+    client_real_auth, db_session, monkeypatch, universidad
 ):
     monkeypatch.setattr(
-        oauth, "google", _FakeGoogleClient("desconocido@uneatlantico.es")
+        oauth,
+        "google",
+        _FakeGoogleClient("desconocido@uneatlantico.es", hd="uneatlantico.es"),
     )
 
     resp = client_real_auth.get("/auth/callback", follow_redirects=False)
@@ -121,19 +122,18 @@ def test_rechazo_por_cuenta_no_catalogada_registra_no_autorizado(
 
 
 @pytest.mark.parametrize(
-    "email,hd,admins,gdominio",
+    "email,hd,admins",
     [
-        ("admin@uneatlantico.es", None, "admin@uneatlantico.es", ""),  # éxito
-        ("profesor@uneatlantico.es", None, "admin@uneatlantico.es", ""),  # no en whitelist
-        ("admin@gmail.com", "gmail.com", "admin@gmail.com", "uneatlantico.es"),  # dominio
+        ("admin@uneatlantico.es", "uneatlantico.es", "admin@uneatlantico.es"),  # éxito
+        ("profesor@uneatlantico.es", "uneatlantico.es", "admin@uneatlantico.es"),  # whitelist
+        ("admin@gmail.com", "gmail.com", "admin@gmail.com"),  # dominio
     ],
     ids=["exito", "no_autorizado", "fuera_de_dominio"],
 )
 def test_login_de_admin_no_escribe_en_el_registro(
-    client_real_auth, db_session, monkeypatch, email, hd, admins, gdominio
+    client_real_auth, db_session, monkeypatch, universidad, email, hd, admins
 ):
     monkeypatch.setenv("ADMIN_EMAILS", admins)
-    monkeypatch.setenv("GOOGLE_HD", gdominio)
     get_settings.cache_clear()
     monkeypatch.setattr(oauth, "google", _FakeGoogleClient(email, hd=hd))
 

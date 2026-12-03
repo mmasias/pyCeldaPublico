@@ -13,17 +13,31 @@ end note
 state crearUniversidad as "crearUniversidad()" {
 
     state " " as SolicitandoDatos
+    state c <<choice>>
 
     [*] -[#green]-> SolicitandoDatos
     note on link
     <b>Sistema</b> presenta solicitud de nombre de la Universidad
+    <b>Sistema</b> presenta solicitud de dominios de correo (al menos uno)
     <b>Sistema</b> permite solicitar crear
     end note
 
-    SolicitandoDatos -[#green]-> [*]
+    SolicitandoDatos -[#green]-> c
     note on link
     <b>Admin</b> introduce nombre
+    <b>Admin</b> introduce dominios de correo
     <b>Admin</b> solicita crear
+    end note
+
+    c -[#green]-> [*]
+    note on link
+    [ningún dominio es de otra Universidad]
+    end note
+
+    c -[#red]-> SolicitandoDatos
+    note on link
+    [algún dominio ya es de otra Universidad]
+    <b>Sistema</b> presenta mensaje con el dominio que ya es de otra Universidad
     end note
 }
 
