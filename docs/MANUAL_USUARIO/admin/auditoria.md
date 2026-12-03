@@ -38,6 +38,8 @@ Cada fila es un cambio en una guía. Los tipos de cambio (columna **Campo**) son
 
 Hay un único filtro, el selector **Curso académico:**. Por defecto muestra **Todos los cursos** (el histórico completo); cada curso aparece como `AAAA-AAAA`, con el sufijo "(vigente)" el Activo. Al elegir uno, la pantalla se recarga solo con los cambios de las guías de ese curso. No hay filtros por fechas, profesor o campo.
 
+Delante, el selector **Universidad:** decide qué cursos ofrece **Curso académico:** (solo los de esa universidad). Si hay una sola universidad dada de alta, ya aparece elegida; si hay varias, elige una primero. Cambiar de universidad vuelve a **Todos los cursos**.
+
 ## Cómo leer cada fila
 
 Bajo **Últimas 50 acciones** (o "Sin acciones registradas todavía."), de la más reciente a la más antigua:

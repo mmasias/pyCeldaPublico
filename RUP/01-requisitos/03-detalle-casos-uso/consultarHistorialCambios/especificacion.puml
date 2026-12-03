@@ -21,6 +21,11 @@ state consultarHistorialCambios as "consultarHistorialCambios()" {
     note on link
     <b>Admin</b> selecciona un autor del índice -- <b>Sistema</b> presenta toda su actividad, sin límite de 50
     end note
+
+    [*] -[#blue]-> [*]
+    note on link
+    <b>Admin</b> selecciona una Universidad -- <b>Sistema</b> ofrece en el selector de curso académico solo los cursos de esa Universidad
+    end note
 }
 
 consultarHistorialCambios -[#green]-> SISTEMA_DISPONIBLE_SALIDA

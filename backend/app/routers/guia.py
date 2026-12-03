@@ -2,7 +2,7 @@ import re
 import unicodedata
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.responses import HTMLResponse
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -44,11 +44,9 @@ from app.models.solicitud_reapertura import (
     responder_si_pendiente,
 )
 from app.models.plantilla_evaluacion import (
-    CODIGOS_PLANTILLA,
     LIMITE_INSTRUMENTO_EXTRAORDINARIO,
     MARCADORES,
     listar_plantillas,
-    nombre_plantilla,
     usa_campos_extraordinaria,
 )
 from app.render.guia_docente import render_html, render_pdf, render_planificacion_docente_pdf
@@ -1024,19 +1022,52 @@ def listar_pendientes_de_revision(
 
 @router.get("/plantillas-evaluacion", response_model=list[PlantillaEvaluacionResponse])
 def listar_plantillas_evaluacion(
+    guia_id: int = Query(...),
+    db: Session = Depends(get_db),
     _rol: dict[str, str] = Depends(get_current_rol),
+    profesor_id: int | None = Depends(get_current_profesor_id_opcional),
+    director_programa_id: int | None = Depends(get_current_director_programa_id_opcional),
 ) -> list[dict]:
     """issue #791: las plantillas del texto de convocatorias, para que la
-    pantalla muestre el texto de la que se elige antes de guardarla."""
-    return listar_plantillas()
+    pantalla muestre el texto de la que se elige antes de guardarla.
+
+    issue #910: son las de la Universidad de la Guia (`guia_id`
+    obligatorio): una Universidad sin fila para un código no la ofrece.
+
+    issue #914, punto 4: mismo acceso que abrir_guia() (Profesor asignado o
+    DirectorPrograma del programa), 404 uniforme si no lo tiene."""
+    guia = GuiaRepository(db).obtener(guia_id)
+    if guia is None or not _tiene_acceso_a_guia(
+        db, guia, profesor_id, director_programa_id
+    ):
+        raise HTTPException(status_code=404, detail="Guia no encontrada")
+    return listar_plantillas(guia.plantillas_disponibles())
+
+
+def _exigir_plantilla_aplicada(guia: Guia) -> None:
+    """issue #914, punto 2: 409 con motivo si la Universidad de la Guia no
+    tiene la plantilla que se le aplica (la del carácter, si no hay una
+    elegida que ofrezca). Antes era un KeyError, un 500 sin mensaje."""
+    codigo = guia.plantilla_evaluacion
+    if codigo not in guia.plantillas_disponibles():
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "La universidad de esta guía no tiene cargada la plantilla de "
+                f"convocatorias que le corresponde ({codigo}): hay que cargarla "
+                "antes de guardar el texto"
+            ),
+        )
 
 
 def _resumen_plantilla(guia: Guia) -> str:
     porcentaje = (
         f"{guia.porcentaje_recuperable} %" if guia.porcentaje_recuperable is not None else "-"
     )
+    _exigir_plantilla_aplicada(guia)
+    nombre = guia.plantillas_disponibles()[guia.plantilla_evaluacion].nombre
     return _resumen_contenido(
-        f"{nombre_plantilla(guia.plantilla_evaluacion)}; {porcentaje}; "
+        f"{nombre}; {porcentaje}; "
         f"{guia.instrumento_extraordinario or '-'}"
     )
 
@@ -1067,8 +1098,13 @@ def editar_texto_sistema_evaluacion(
     )
     autor_tipo, autor_id = autor_de(como_director, director_programa_id, profesor_id)
 
-    if datos.plantilla not in CODIGOS_PLANTILLA:
+    # issue #910: solo las plantillas que ofrece la Universidad de la Guia.
+    plantillas = guia.plantillas_disponibles()
+    if datos.plantilla not in plantillas:
         raise HTTPException(status_code=422, detail="Plantilla desconocida")
+    # issue #914, punto 2: antes de tocar nada (el resumen del historial y la
+    # respuesta necesitan la plantilla que la guía tiene ahora).
+    _exigir_plantilla_aplicada(guia)
     instrumento = (datos.instrumento_extraordinario or "").strip() or None
     porcentaje = datos.porcentaje_recuperable
     if instrumento is not None and len(instrumento) > LIMITE_INSTRUMENTO_EXTRAORDINARIO:
@@ -1093,7 +1129,7 @@ def editar_texto_sistema_evaluacion(
         )
     # Una plantilla sin los campos de la convocatoria extraordinaria no los
     # guarda: no quedan datos que no se ven.
-    if not usa_campos_extraordinaria(datos.plantilla):
+    if not usa_campos_extraordinaria(plantillas[datos.plantilla].texto):
         instrumento = None
         porcentaje = None
 

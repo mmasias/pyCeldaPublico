@@ -369,11 +369,26 @@ export async function listarGuiasDelPrograma(
 // issue #471: universidadId opcional -- deuda diferida (issue #472), los
 // 3 consumidores actuales de este selector (ConsultarEstadoGuias.tsx/
 // ConsultarEstadoGuiasAdmin.tsx/HistorialCambios.tsx) todavía no lo pasan.
+// issue #472: universidad_id obligatorio -- el selector solo ofrece los
+// cursos de esa Universidad (422 sin él).
 export async function listarCursosAcademicosSelector(
-  universidadId?: number,
+  universidadId: number,
 ): Promise<CursoAcademico[]> {
-  const query = universidadId != null ? `?universidad_id=${universidadId}` : "";
-  return get<CursoAcademico[]>(`/api/v1/cursos-academicos${query}`);
+  return get<CursoAcademico[]>(
+    `/api/v1/cursos-academicos?universidad_id=${universidadId}`,
+  );
+}
+
+// issue #472: el Programa siempre resuelve Universidad vía Facultad; si no
+// (Programa sin Facultad, invariante rota), se falla en voz alta en vez de
+// ofrecer cursos de una Universidad adivinada.
+export function universidadDelPrograma(programa: ProgramaResponse): number {
+  if (programa.universidad_id == null) {
+    throw new Error(
+      `El programa ${programa.codigo} no tiene universidad (sin facultad)`,
+    );
+  }
+  return programa.universidad_id;
 }
 
 // issue #446: listado de gestión de Admin -- extiende CursoAcademico con el
@@ -541,8 +556,9 @@ export interface PlantillaEvaluacion {
   usa_campos_extraordinaria: boolean;
 }
 
-export async function listarPlantillasEvaluacion(): Promise<PlantillaEvaluacion[]> {
-  return get<PlantillaEvaluacion[]>("/api/v1/plantillas-evaluacion");
+// Issue #910: las plantillas de la Universidad de la guía.
+export async function listarPlantillasEvaluacion(guiaId: number): Promise<PlantillaEvaluacion[]> {
+  return get<PlantillaEvaluacion[]>(`/api/v1/plantillas-evaluacion?guia_id=${guiaId}`);
 }
 
 export async function editarTextoSistemaEvaluacion(
@@ -944,6 +960,9 @@ export interface ProgramaResponse {
   denominacion_oficial: string | null;
   // Norma de la memoria (#794): "RD 1393/2007", "RD 822/2021" o null.
   norma: string | null;
+  // Issue #472: Universidad del Programa (vía Facultad); null solo si el
+  // Programa no tiene Facultad. Se pasa a listarCursosAcademicosSelector().
+  universidad_id: number | null;
   // Issue #492: real solo en obtenerProgramaAdmin() -- el resto de sitios que
   // devuelven ProgramaResponse (vista propia del Director, listado de
   // Facultad) llegan a [] sin significado, mismo criterio que
@@ -2266,6 +2285,9 @@ export interface ProfesorDetalleResponse extends Profesor {
   // issue #436: ya no son campos planos -- es la fila de PerfilProfesorCurso
   // del CursoAcademico activo, o null si el Profesor nunca la rellenó.
   perfil_curso_activo: PerfilProfesorCurso | null;
+  // issue #590: false si la universidad del profesor no tiene curso
+  // académico activo (perfil_curso_activo es entonces null).
+  hay_curso_activo: boolean;
 }
 
 export interface ProfesorCreate {

@@ -18,8 +18,8 @@ from app.models.historial_cambio import (
 )
 from app.models.plantilla_evaluacion import (
     componer_texto_convocatorias,
-    es_plantilla,
     plantilla_por_caracter,
+    plantillas_de_universidad,
     usa_campos_extraordinaria,
 )
 
@@ -351,24 +351,56 @@ class Guia(Base):
     def asignatura_programa_semestre_default(self) -> int | None:
         return self.asignatura_programa.semestre_default if self.asignatura_programa else None
 
+    def universidad_id_resuelta(self) -> int:
+        """Universidad de la Guia (#910): la de su CursoAcademico, la misma vía
+        con la que #471 aísla por Universidad (CursoAcademico.universidad_id).
+        Fail loud si no resuelve: el render no pinta logo ni textos de una
+        Universidad por defecto."""
+        curso = self.curso_academico
+        if curso is None or curso.universidad_id is None:
+            raise RuntimeError(
+                f"La Guia {self.id} no resuelve Universidad: su CursoAcademico "
+                f"({self.curso_academico_id}) no tiene universidad_id"
+            )
+        return curso.universidad_id
+
+    def plantillas_disponibles(self) -> dict:
+        """Plantillas de convocatoria que ofrece la Universidad de la Guia
+        (#910), por código y en el orden de la pantalla."""
+        return plantillas_de_universidad(object_session(self), self.universidad_id_resuelta())
+
     @property
     def plantilla_evaluacion(self) -> str:
         """Plantilla del texto de convocatorias que se aplica: la elegida o,
         si no se ha elegido, la del carácter de la AsignaturaPrograma (#791).
-        Un código que ya no existe (dato tocado a mano, plantilla retirada)
-        cae también en la del carácter: la guía no deja de abrirse."""
-        if es_plantilla(self.plantilla_evaluacion_elegida):
+        Un código que la Universidad de la Guia no ofrece (dato tocado a mano,
+        plantilla retirada) cae también en la del carácter: la guía no deja de
+        abrirse."""
+        if self.plantilla_evaluacion_elegida in self.plantillas_disponibles():
             return self.plantilla_evaluacion_elegida
         return plantilla_por_caracter(
             self.asignatura_programa.caracter if self.asignatura_programa else None
         )
+
+    def _texto_plantilla(self) -> str:
+        """Texto sin componer de la plantilla aplicada, de la Universidad de la
+        Guia (#910). Fail loud si la Universidad no ofrece la plantilla que
+        corresponde: no se cae a un texto por defecto."""
+        codigo = self.plantilla_evaluacion
+        plantilla = self.plantillas_disponibles().get(codigo)
+        if plantilla is None:
+            raise RuntimeError(
+                f"La Universidad {self.universidad_id_resuelta()} no tiene la plantilla "
+                f"de convocatoria {codigo!r} (Guia {self.id})"
+            )
+        return plantilla.texto
 
     @property
     def texto_convocatorias(self) -> str:
         """Texto del apartado 5 con los campos sustituidos y el marcador
         [TABLA] donde va la tabla de ponderaciones."""
         return componer_texto_convocatorias(
-            self.plantilla_evaluacion,
+            self._texto_plantilla(),
             self.instrumento_extraordinario,
             self.porcentaje_recuperable,
         )
@@ -377,7 +409,7 @@ class Guia(Base):
         """Regla c4 de enviarGuiaARevision (#791): si la plantilla tiene los
         campos de la convocatoria extraordinaria, los dos están rellenos.
         Motivo concreto o None si no bloquea."""
-        if not usa_campos_extraordinaria(self.plantilla_evaluacion):
+        if not usa_campos_extraordinaria(self._texto_plantilla()):
             return None
         faltan = []
         if not self.instrumento_extraordinario:

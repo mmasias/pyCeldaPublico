@@ -223,6 +223,22 @@ def _crear_programa_sin_facultad(db_session, codigo="GII", nombre="Grado en Inge
     return programa
 
 
+def _crear_programa_con_facultad(
+    db_session, universidad, codigo="GII", nombre="Grado en Ingeniería Informática"
+):
+    """issue #474: el listado de disponibles para dirigir resuelve la
+    Universidad del Programa (vía Facultad), así que el Programa necesita
+    Facultad de verdad."""
+    facultad = Facultad(nombre=f"Facultad {codigo}", universidad_id=universidad.id)
+    db_session.add(facultad)
+    db_session.commit()
+    programa = Programa(codigo=codigo, nombre=nombre, facultad_id=facultad.id)
+    db_session.add(programa)
+    db_session.commit()
+    db_session.refresh(programa)
+    return programa
+
+
 def test_obtener_programa_admin_sin_directores_lista_vacia(client, db_session):
     programa = _crear_programa_sin_facultad(db_session)
     resp = client.get(f"/api/v1/admin/programas/{programa.id}")
@@ -233,7 +249,7 @@ def test_obtener_programa_admin_sin_directores_lista_vacia(client, db_session):
 def test_obtener_programa_admin_con_un_director(
     client, db_session, universidad, curso_academico
 ):
-    programa = _crear_programa_sin_facultad(db_session)
+    programa = _crear_programa_con_facultad(db_session, universidad)
     profesor = _crear_profesor(
         db_session, universidad, "directora@uneatlantico.es", "Dra. Directora"
     )
@@ -258,7 +274,7 @@ def test_obtener_programa_admin_con_un_director(
 def test_obtener_programa_admin_con_varios_directores(
     client, db_session, universidad, curso_academico
 ):
-    programa = _crear_programa_sin_facultad(db_session)
+    programa = _crear_programa_con_facultad(db_session, universidad)
     uno = _crear_profesor(db_session, universidad, "uno@uneatlantico.es", "Dr. Uno")
     dos = _crear_profesor(db_session, universidad, "dos@uneatlantico.es", "Dr. Dos")
 
@@ -279,7 +295,7 @@ def test_listar_profesores_disponibles_para_dirigir_excluye_los_que_ya_dirigen(
 ):
     """Reverso exacto de listarProgramasDisponiblesParaDirigir(): mismo
     criterio de exclusión, recorrido desde Programa hacia Profesor."""
-    programa = _crear_programa_sin_facultad(db_session)
+    programa = _crear_programa_con_facultad(db_session, universidad)
     dirige = _crear_profesor(db_session, universidad, "dirige@uneatlantico.es")
     disponible = _crear_profesor(db_session, universidad, "disponible@uneatlantico.es")
 
@@ -301,7 +317,7 @@ def test_listar_profesores_disponibles_para_dirigir_excluye_los_que_ya_dirigen(
 def test_listar_profesores_disponibles_para_dirigir_sin_ninguno_disponible(
     client, db_session, universidad, curso_academico
 ):
-    programa = _crear_programa_sin_facultad(db_session)
+    programa = _crear_programa_con_facultad(db_session, universidad)
     profesor = _crear_profesor(db_session, universidad, "unico@uneatlantico.es")
     client.post(
         f"/api/v1/profesores/{profesor.id}/directores-programa",
@@ -313,6 +329,48 @@ def test_listar_profesores_disponibles_para_dirigir_sin_ninguno_disponible(
     )
     assert resp.status_code == 200
     assert resp.json() == []
+
+
+def test_listar_profesores_disponibles_para_dirigir_solo_de_la_universidad_del_programa(
+    client, db_session, universidad, otra_universidad, curso_academico
+):
+    """issue #474: solo se ofrecen profesores de la Universidad del Programa."""
+    programa = _crear_programa_con_facultad(db_session, universidad)
+    de_la_misma = _crear_profesor(db_session, universidad, "misma@uneatlantico.es")
+    de_otra = _crear_profesor(db_session, otra_universidad, "otra@otra.es")
+
+    resp = client.get(
+        f"/api/v1/admin/programas/{programa.id}/profesores-disponibles-para-dirigir"
+    )
+    assert resp.status_code == 200
+    ids = {p["id"] for p in resp.json()}
+    assert de_la_misma.id in ids
+    assert de_otra.id not in ids
+
+
+def test_obtener_programa_admin_incluye_universidad_id(client, db_session, universidad):
+    """issue #472: ProgramaResponse lleva la Universidad del Programa (vía
+    Facultad); None si el Programa no tiene Facultad."""
+    con = _crear_programa_con_facultad(db_session, universidad)
+    sin = _crear_programa_sin_facultad(db_session, codigo="GSF")
+
+    assert client.get(f"/api/v1/admin/programas/{con.id}").json()["universidad_id"] == universidad.id
+    assert client.get(f"/api/v1/admin/programas/{sin.id}").json()["universidad_id"] is None
+
+
+def test_listar_profesores_disponibles_para_dirigir_programa_sin_facultad_409(
+    client, db_session, universidad, curso_academico
+):
+    """issue #913 (punto 3): un Programa sin Facultad no resuelve
+    Universidad -- 409 con motivo legible, nunca 500."""
+    programa = _crear_programa_sin_facultad(db_session)
+    _crear_profesor(db_session, universidad, "alguien@uneatlantico.es")
+
+    resp = client.get(
+        f"/api/v1/admin/programas/{programa.id}/profesores-disponibles-para-dirigir"
+    )
+    assert resp.status_code == 409
+    assert "Facultad" in resp.json()["detail"]
 
 
 def test_listar_profesores_disponibles_para_dirigir_programa_404(client):
@@ -327,7 +385,7 @@ def test_quitar_director_programa_desde_flujo_de_programa_actualiza_directores(
 ):
     """Reusa tal cual DELETE /profesores/{id}/directores-programa/{programa_id}
     -- cero endpoints de escritura nuevos (issue #492)."""
-    programa = _crear_programa_sin_facultad(db_session)
+    programa = _crear_programa_con_facultad(db_session, universidad)
     uno = _crear_profesor(db_session, universidad, "uno@uneatlantico.es")
     dos = _crear_profesor(db_session, universidad, "dos@uneatlantico.es")
     for profesor in (uno, dos):
@@ -350,7 +408,7 @@ def test_quitar_unico_director_programa_desde_flujo_de_programa_409(
     """La regla de negocio (409 si es el único director) vive en el
     endpoint reusado -- no se duplica aquí, solo se comprueba que sigue
     aplicando desde este flujo."""
-    programa = _crear_programa_sin_facultad(db_session)
+    programa = _crear_programa_con_facultad(db_session, universidad)
     profesor = _crear_profesor(db_session, universidad, "unico@uneatlantico.es")
     client.post(
         f"/api/v1/profesores/{profesor.id}/directores-programa",
@@ -371,7 +429,7 @@ def test_editar_programa_con_directores_no_rompe(
     se construye siempre explícito (ProgramaResponse.desde_programa()), nunca vía
     from_attributes directo sobre el Programa, para no intentar leer esa
     relación con la forma equivocada en un Programa que ya tenga directores."""
-    programa = _crear_programa_sin_facultad(db_session, nombre="Nombre original")
+    programa = _crear_programa_con_facultad(db_session, universidad, nombre="Nombre original")
     profesor = _crear_profesor(db_session, universidad, "director@uneatlantico.es")
     client.post(
         f"/api/v1/profesores/{profesor.id}/directores-programa",

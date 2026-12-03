@@ -9,6 +9,7 @@ left to right direction
 
 package "Estructura curricular" {
   class Universidad
+  class PlantillaConvocatoria
   class Facultad
   class ProgramaPadre
   class Programa
@@ -28,6 +29,7 @@ package "Estructura curricular" {
   class CursoAcademico
 
   Universidad *-- Facultad
+  Universidad *-- PlantillaConvocatoria
   Facultad *-- Programa
   ProgramaPadre o-- Programa
   Programa *-- Materia

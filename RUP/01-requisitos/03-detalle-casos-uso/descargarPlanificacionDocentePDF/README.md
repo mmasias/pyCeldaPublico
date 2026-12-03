@@ -52,6 +52,7 @@ El documento oficial de la guía ([`descargarGuiaPDF()`](../descargarGuiaPDF/REA
 ## Notas de diseño y trazabilidad
 
 - Wireframe alineado con el documento generado (#857): se dibujan el logotipo de la cabecera, los rótulos de la tabla de datos en negrita, la lista de docentes que imparten (nombres separados por punto y coma; "No aplica" si no hay ninguno), la leyenda con su rótulo **Leyenda:** y el pie "Página 1 de 1". La variante `-borrador` dibuja el mismo documento con la marca "BORRADOR - NO OFICIAL" (en el PDF va en diagonal, rojo muy claro, sobre cada página) en vez de una nota explicativa en cursiva. Sin sesiones guardadas, la tabla dice "Sin sesiones guardadas".
+- Logo de la cabecera por Universidad (#910): el logotipo y su texto alternativo son los de la Universidad de la guía (la de su curso académico), igual que en [`descargarGuiaPDF()`](../descargarGuiaPDF/README.md); sin logo cargado, la cabecera va sin imagen. Para UNEATLANTICO no cambia nada.
 - Regla de presentación: el botón de la pantalla es "⬇️ Descargar planificación" (el wireframe omite el icono); mientras descarga dice "Descargando...".
 
 ## Referencias

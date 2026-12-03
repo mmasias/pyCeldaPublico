@@ -120,12 +120,20 @@ class ProgramaRepository:
         )
 
     def listar_disponibles_para_dirigir(
-        self, director_programa_id: int | None
+        self, director_programa_id: int | None, universidad_id: int
     ) -> list[Programa]:
-        if director_programa_id is None:
-            return self.db.query(Programa).all()
-        return (
+        """universidad_id (issue #913, punto 2): solo Programas de esa
+        Universidad (vía Facultad). El join con Facultad deja fuera los
+        Programas sin Facultad -- no resuelven Universidad."""
+        query = (
             self.db.query(Programa)
+            .join(Facultad, Facultad.id == Programa.facultad_id)
+            .filter(Facultad.universidad_id == universidad_id)
+        )
+        if director_programa_id is None:
+            return query.all()
+        return (
+            query
             .outerjoin(
                 programas_directores_programa,
                 and_(

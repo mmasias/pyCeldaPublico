@@ -9,6 +9,15 @@ left to right direction
 package "Estructura curricular" {
   class Universidad {
     nombre
+    logo
+    logoTipo
+    textoClausulaEvaluacion
+    textoRegimenIA
+  }
+  class PlantillaConvocatoria {
+    codigo
+    nombre
+    texto
   }
   class Facultad {
     nombre
@@ -98,6 +107,7 @@ package "Estructura curricular" {
     semestreActivo
   }
   Universidad *-- Facultad
+  Universidad *-- PlantillaConvocatoria
   Facultad *-- Programa
   ProgramaPadre o-- Programa
   Programa *-- Materia

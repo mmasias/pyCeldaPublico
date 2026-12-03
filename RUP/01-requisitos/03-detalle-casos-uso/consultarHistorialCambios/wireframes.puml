@@ -2,7 +2,7 @@
 {
     <b>Auditoría</b>
     ====
-    { <b>Curso académico:</b> | ^Todos los cursos^ }
+    { <b>Universidad:</b> | ^Universidad Europea del Atlántico^ | <b>Curso académico:</b> | ^Todos los cursos^ }
     <b>Últimos accesos</b>
     {#
         <b>Fecha | <b>Usuario | <b>Resultado

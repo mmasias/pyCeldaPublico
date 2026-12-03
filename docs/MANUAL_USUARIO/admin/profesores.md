@@ -71,10 +71,12 @@ Muestra las **Asignaturas asignadas** (asignatura y programa de cada una) y los 
 </div>
 
 1. Pulsar **👑 Nombrar director de programa**.
-2. Elegir el programa en la lista -- solo aparecen los que el profesor todavía no dirige.
+2. Elegir el programa en la lista -- solo aparecen los programas de la universidad del profesor que todavía no dirige.
 3. Pulsar **Nombrar**.
 
-Si ya dirige todos los programas existentes, la pantalla lo indica y solo ofrece volver atrás.
+Si ya dirige todos los programas de su universidad, la pantalla lo indica y solo ofrece volver atrás.
+
+Un profesor no puede ser director de un programa de otra universidad: si se intenta, la pantalla muestra "Error: El Profesor pertenece a otra Universidad -- no se puede nombrar director de este Programa" y no se nombra. Tampoco se puede nombrar director de un programa que no tiene facultad ("Error: El Programa no tiene Facultad -- no se puede saber a qué Universidad pertenece").
 
 ### Quitar un director
 

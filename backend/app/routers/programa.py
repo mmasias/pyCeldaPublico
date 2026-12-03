@@ -25,11 +25,29 @@ from app.schemas.programa import (
     ProgramaCreate,
     ProgramaDetalleResponse,
     ProgramaResponse,
+    universidad_id_de_programa,
     ProgramaUpdate,
 )
 from app.schemas.profesor import ProfesorResponse
 
 router = APIRouter(prefix="/api/v1", tags=["programas"])
+
+PROGRAMA_SIN_FACULTAD = (
+    "El Programa no tiene Facultad -- no se puede saber a qué Universidad pertenece"
+)
+
+
+def universidad_id_de_programa_o_409(programa: Programa) -> int:
+    """Issue #913 (punto 3): la Universidad del Programa (vía Facultad) para
+    las operaciones que aíslan por Universidad. Un Programa sin Facultad no
+    resuelve Universidad: 409 con motivo legible, nunca 500 -- el mismo caso
+    que universidad_id_de_programa() deja en None a propósito en las
+    respuestas. Facultad inexistente con facultad_id puesto sigue siendo
+    invariante rota (el helper del repositorio falla en voz alta)."""
+    universidad_id = universidad_id_de_programa(programa)
+    if universidad_id is None:
+        raise HTTPException(status_code=409, detail=PROGRAMA_SIN_FACULTAD)
+    return universidad_id
 
 
 @router.get("/programas", response_model=list[ProgramaResponse])
@@ -72,6 +90,7 @@ def obtener_programa(
         codigo_ruct=programa.codigo_ruct,
         denominacion_oficial=programa.denominacion_oficial,
         norma=programa.norma,
+        universidad_id=universidad_id_de_programa(programa),
         asignaturas_programa=[
             AsignaturaProgramaResponse.model_validate(ag) for ag in asignaturas
         ],
@@ -176,6 +195,11 @@ def listar_profesores_disponibles_para_dirigir(
     db: Session = Depends(get_db),
     _email: str = Depends(require_admin),
 ) -> list[ProfesorResponse]:
-    if ProgramaRepository(db).obtener(programa_id) is None:
+    programa = ProgramaRepository(db).obtener(programa_id)
+    if programa is None:
         raise HTTPException(status_code=404, detail="Programa no encontrado")
-    return ProfesorRepository(db).listar_disponibles_para_dirigir_programa(programa_id)
+    # issue #474: solo profesores de la universidad del Programa; sin
+    # Facultad, 409 (issue #913, punto 3).
+    return ProfesorRepository(db).listar_disponibles_para_dirigir_programa(
+        programa_id, universidad_id_de_programa_o_409(programa)
+    )

@@ -43,6 +43,7 @@
 ## Notas de diseño y trazabilidad
 
 - Wireframe alineado con la pantalla construida (#872): cabecera "Profesores" con miga "Profesores › <profesor>" y botón "Editar" a su derecha (sin "Volver al listado"); "Programas que dirige" como tabla con "Quitar" por fila y "Nombrar director de programa" junto al título de la sección; añadidas las secciones "Asignaturas asignadas" y "Perfil académico". La foto del perfil, que solo aparece si el profesor la informó, no se dibuja.
+- Sección "Perfil académico" sin datos (regla de presentación, no dibujada en el wireframe, que muestra el caso con perfil): si la universidad del profesor no tiene curso académico activo, la sección dice "No hay curso académico activo en la universidad del profesor."; si hay curso activo pero el profesor no ha rellenado su perfil de ese curso, dice "El profesor no ha rellenado su perfil académico del curso activo.". Antes del #590 el primer caso respondía 500 y la pantalla no cargaba.
 
 ## Referencias
 

@@ -67,6 +67,8 @@
 
 - La misma pantalla de Auditoría aloja, encima del historial, el bloque "Últimos accesos" de [`consultarRegistroAccesos()`](../consultarRegistroAccesos/README.md) (issue [#820](https://github.com/mmasias/pyCelda/issues/820)); el wireframe de esta ficha lo dibuja en su posición real.
 
+- Issue [#472](https://github.com/mmasias/pyCelda/issues/472) (entregado en [#909](https://github.com/mmasias/pyCelda/issues/909)): selector **Universidad** delante del de curso académico; solo filtra los cursos que ofrece el selector de curso (`GET /cursos-academicos?universidad_id=`, ya obligatorio), no el feed. Con una sola Universidad dada de alta aparece preseleccionada con ella; con varias, sin preselección ("-- Elige universidad --") y el selector de curso solo ofrece "Todos los cursos" hasta elegir una. Cambiar de Universidad vuelve a "Todos los cursos".
+
 - Wireframe alineado con la pantalla construida (#872): título "Auditoría" sin botón "Volver al panel de administración" (el regreso es el acceso global Panel); se dibujan el selector de curso académico y el bloque "Últimos accesos" encima del feed; la ficha de autor vuelve por la miga "Auditoría › Actividad de ..." en vez de "Volver a Auditoría".
 
 ## Referencias

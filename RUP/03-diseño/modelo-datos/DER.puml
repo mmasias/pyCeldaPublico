@@ -11,6 +11,17 @@ package "Estructura curricular" {
   class universidades {
     id : Integer <<PK>>
     nombre : String(200)
+    logo : LargeBinary
+    logo_tipo : String(100)
+    texto_clausula_evaluacion : Text
+    texto_regimen_ia : Text
+  }
+  class plantillas_convocatoria {
+    id : Integer <<PK>>
+    universidad_id : Integer <<FK>>
+    codigo : String(30)
+    nombre : String(100)
+    texto : Text
   }
   class facultades {
     id : Integer <<PK>>
@@ -318,6 +329,7 @@ metodologias_materia }--|| metodologias_docentes
 modulos }--|| programas : del plan de
 perfiles_profesor_curso }--|| profesores : perfil de
 perfiles_profesor_curso }--|| cursos_academicos : del curso
+plantillas_convocatoria }--|| universidades : texto de convocatorias de
 ponderaciones_evaluacion }--|| guias : pesa en
 ponderaciones_evaluacion }--|| sistemas_evaluacion : cuenta como
 profesores }--o| universidades

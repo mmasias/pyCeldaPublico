@@ -101,12 +101,28 @@ Solo dos: `email` con `UNIQUE` + índice en `profesores` y en `directores_progra
 
 #### `universidades`
 
-Institución. Hoy mono-institucional, pero modelada como entidad real.
+Institución. Hoy mono-institucional, pero modelada como entidad real. Lleva el logo y los textos institucionales que pinta el PDF de la guía (#910).
 
 | columna | tipo | nulable | default | clave | dominio | nota |
 |---|---|---|---|---|---|---|
 | `id` | Integer | no | -- | PK | -- | -- |
 | `nombre` | String(200) | no | -- | -- | -- | -- |
+| `logo` | LargeBinary | sí | -- | -- | -- | Contenido del logo que pinta el PDF de la guía y de la planificación (#910); NULL = sin logo |
+| `logo_tipo` | String(100) | sí | -- | -- | -- | -- |
+| `texto_clausula_evaluacion` | Text | no | '' | -- | -- | Cláusula antes del apartado 5 de la guía (#910); '' = no se pinta |
+| `texto_regimen_ia` | Text | no | '' | -- | -- | Régimen de uso de IA del apartado 5 (#910), párrafos separados por línea en blanco; '' = no se pinta el subapartado |
+
+#### `plantillas_convocatoria`
+
+Nombre y texto de una plantilla de convocatoria (apartado 5 de la guía) de una Universidad; los códigos y la composición siguen en código (#910).
+
+| columna | tipo | nulable | default | clave | dominio | nota |
+|---|---|---|---|---|---|---|
+| `id` | Integer | no | -- | PK | -- | -- |
+| `universidad_id` | Integer | no | -- | FK -> universidades.id | -- | -- |
+| `codigo` | String(30) | no | -- | -- | -- | Uno de plantilla_evaluacion.CODIGOS_PLANTILLA; sin fila para un código, la Universidad no ofrece esa plantilla |
+| `nombre` | String(100) | no | -- | -- | -- | -- |
+| `texto` | Text | no | -- | -- | -- | -- |
 
 #### `facultades`
 
