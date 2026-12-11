@@ -18,6 +18,7 @@
 | Recorrer las pantallas sin instalar nada | [Prototipo navegable](#prototipo-navegable), por rol |
 | Estudiar la ingeniería: modelo, requisitos, análisis, diseño y código | [Página general de RUP](RUP/README.md) y la sección [Cómo está pensado por dentro](#cómo-está-pensado-por-dentro) |
 | Leer el argumentario: qué resuelve, qué garantiza y qué vendría después | [#2think](docs/2Think/2Think.md) y la nota [Dónde vive cada regla (MVC)](docs/2Think/MVCHowTo.md) |
+| Ver cómo se gestiona un requisito que cambia después de implementado | [Caso de estudio: el requisito es un elemento vivo](docs/casosDeEstudio/requisitoVivo.md) |
 
 ## Manual de usuario
 
